@@ -1,4 +1,5 @@
 import Link from "next/link";
+import Script from "next/script";
 import { Wordmark } from "./Logo";
 import ThemeToggle from "./ThemeToggle";
 import { CANONICAL, DATASET, liveCategories } from "@/lib/canonical";
@@ -112,6 +113,30 @@ const FEATURED: {
     width: 139,
     height: 40,
     rel: "noopener",
+  },
+  {
+    href: "https://www.showmysites.com",
+    src: "https://www.showmysites.com/static/backlink/blue_border.webp",
+    alt: "ShowMySites Badge",
+    width: 200,
+    height: 60,
+    rel: "noopener",
+  },
+  {
+    href: "https://findly.tools/allwebsites-design?utm_source=allwebsites-design",
+    src: "https://findly.tools/badges/findly-tools-badge-dark.svg",
+    alt: "Featured on Findly.tools",
+    width: 175,
+    height: 55,
+    rel: "noopener noreferrer",
+  },
+  {
+    href: "https://nexoralaunch.com/launch/allwebsitesdesign",
+    src: "https://nexoralaunch.com/badge/allwebsitesdesign.svg?kind=listed&shape=standard&mode=light&size=m&v=2",
+    alt: "Listed on Nexora Launch",
+    width: 250,
+    height: 54,
+    rel: "noopener noreferrer nofollow",
   },
 ];
 
@@ -297,11 +322,16 @@ export default function Footer() {
                   width={badge.width}
                   height={badge.height}
                   loading="lazy"
+                  decoding="async"
                   className="h-8 w-auto sm:h-9"
                 />
               </a>
             ))}
           </div>
+          <Script
+            src="https://nexoralaunch.com/badge/allwebsitesdesign.js"
+            strategy="lazyOnload"
+          />
         </div>
       </div>
     </footer>
