@@ -15,10 +15,11 @@ const FEATURED: {
   height: number;
   rel: string;
   title?: string;
+  dataAttributes?: Record<string, string>;
 }[] = [
   {
     href: "https://ideakiln.com/ideas/allwebsites-design",
-    src: "https://ideakiln.com/dark.svg",
+    src: "https://ideakiln.com/light.svg",
     alt: "Featured on Idea Kiln",
     width: 200,
     height: 54,
@@ -108,7 +109,7 @@ const FEATURED: {
   },
   {
     href: "https://neeed.directory",
-    src: "https://neeed.directory/badges/neeed-badge-dark.svg",
+    src: "https://neeed.directory/badges/neeed-badge-light.svg",
     alt: "Featured on neeed.directory",
     width: 139,
     height: 40,
@@ -137,6 +138,120 @@ const FEATURED: {
     width: 250,
     height: 54,
     rel: "noopener noreferrer nofollow",
+  },
+  {
+    href: "https://www.launchpact.io/startups?utm_source=badge&utm_medium=embed&utm_campaign=directory-badge",
+    src: "https://www.launchpact.io/badge-listed.png",
+    alt: "Listed on LaunchPact",
+    width: 180,
+    height: 60,
+    rel: "noopener noreferrer",
+  },
+  {
+    href: "https://thesaasdir.com/product/allwebsites-design?ref=badge",
+    src: "https://thesaasdir.com/badge/allwebsites-design.svg",
+    alt: "Featured on TheSaaSDir",
+    width: 160,
+    height: 44,
+    rel: "noopener dofollow",
+  },
+  {
+    href: "https://themicrosaasdir.com/product/allwebsites-design?ref=badge",
+    src: "https://themicrosaasdir.com/badge/allwebsites-design.svg",
+    alt: "Featured on TheMicroSaaSDir",
+    width: 160,
+    height: 44,
+    rel: "noopener dofollow",
+  },
+  {
+    href: "https://theaitoolsdir.com/product/allwebsites-design?ref=badge",
+    src: "https://theaitoolsdir.com/badge/allwebsites-design.svg",
+    alt: "Featured on TheAIToolsDir",
+    width: 160,
+    height: 44,
+    rel: "noopener dofollow",
+  },
+  {
+    href: "https://saaslineup.com/product/allwebsites-design?ref=badge",
+    src: "https://saaslineup.com/badge/allwebsites-design.svg",
+    alt: "Featured on SaaSLineup",
+    width: 160,
+    height: 44,
+    rel: "noopener dofollow",
+  },
+  {
+    href: "https://indielineup.com/product/allwebsites-design?ref=badge",
+    src: "https://indielineup.com/badge/allwebsites-design.svg",
+    alt: "Featured on IndieLineup",
+    width: 160,
+    height: 44,
+    rel: "noopener dofollow",
+  },
+  {
+    href: "https://www.verifiedtools.info/tools/allwebsitesdesign",
+    src: "https://www.verifiedtools.info/badge.svg",
+    alt: "AllWebsites.design on Verified Tools — AI & SaaS tools directory",
+    width: 200,
+    height: 54,
+    rel: "noopener noreferrer",
+  },
+  {
+    href: "https://sellwithboost.com",
+    src: "https://sellwithboost.com/badge/listing.svg",
+    alt: "Listed on Sell With boost",
+    width: 160,
+    height: 40,
+    rel: "noopener noreferrer",
+  },
+  {
+    href: "https://saascubes.com",
+    src: "https://saascubes.com/images/badges/badge-dark.png",
+    alt: "Listed on SaaS Cubes",
+    width: 175,
+    height: 54,
+    rel: "noopener",
+    title: "Listed on SaaS Cubes",
+  },
+  {
+    href: "https://tooldirs.com",
+    src: "https://tooldirs.com/badge/badge_dark.svg",
+    alt: "Featured on ToolDirs",
+    width: 200,
+    height: 54,
+    rel: "noopener",
+  },
+  {
+    href: "https://launchzone.co/tools/allwebsitesdesign",
+    src: "https://launchzone.co/badges/classic-light.svg",
+    alt: "Featured on LaunchZone",
+    width: 150,
+    height: 48,
+    rel: "noopener noreferrer",
+  },
+  {
+    href: "https://weliketools.com/tool/allwebsites",
+    src: "https://weliketools.com/assets/images/badge.png",
+    alt: "We Like Tools",
+    width: 200,
+    height: 54,
+    rel: "noopener",
+  },
+  {
+    href: "https://saaswheel.com/product/allwebsites",
+    src: "https://saaswheel.com/assets/images/badge.png",
+    alt: "SaaS Wheel",
+    width: 200,
+    height: 54,
+    rel: "noopener",
+  },
+  {
+    href: "https://publishyoursaas.com/listing/allwebsites-design",
+    src: "https://publishyoursaas.com/publishyoursaas-badge.svg",
+    alt: "AllWebsites.Design is listed on publishyoursaas",
+    width: 240,
+    height: 60,
+    rel: "noopener",
+    dataAttributes: { "data-publishyoursaas-badge": "allwebsites-design" },
   },
 ];
 
@@ -313,6 +428,7 @@ export default function Footer() {
                 rel={badge.rel}
                 title={badge.title}
                 className="inline-flex items-center opacity-80 transition-opacity hover:opacity-100"
+                {...badge.dataAttributes}
               >
                 {/* External launch badges: served by each directory, not our optimizer. */}
                 {/* eslint-disable-next-line @next/next/no-img-element */}
