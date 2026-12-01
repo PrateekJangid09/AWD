@@ -1,4 +1,5 @@
 import Link from "next/link";
+import Script from "next/script";
 import { Wordmark } from "./Logo";
 import ThemeToggle from "./ThemeToggle";
 import { CANONICAL, DATASET, liveCategories } from "@/lib/canonical";
@@ -14,15 +15,8 @@ const FEATURED: {
   height: number;
   rel: string;
   title?: string;
+  dataAttributes?: Record<string, string>;
 }[] = [
-  {
-    href: "https://ideakiln.com/ideas/allwebsites-design",
-    src: "https://ideakiln.com/dark.svg",
-    alt: "Featured on Idea Kiln",
-    width: 200,
-    height: 54,
-    rel: "noopener",
-  },
   {
     href: "https://marketingdb.live",
     src: "https://marketingdb.live/badge.svg",
@@ -107,10 +101,261 @@ const FEATURED: {
   },
   {
     href: "https://neeed.directory",
-    src: "https://neeed.directory/badges/neeed-badge-dark.svg",
+    src: "https://neeed.directory/badges/neeed-badge-light.svg",
     alt: "Featured on neeed.directory",
     width: 139,
     height: 40,
+    rel: "noopener",
+  },
+  {
+    href: "https://www.showmysites.com",
+    src: "https://www.showmysites.com/static/backlink/blue_border.webp",
+    alt: "ShowMySites Badge",
+    width: 200,
+    height: 60,
+    rel: "noopener",
+  },
+  {
+    href: "https://findly.tools/allwebsites-design?utm_source=allwebsites-design",
+    src: "https://findly.tools/badges/findly-tools-badge-dark.svg",
+    alt: "Featured on Findly.tools",
+    width: 175,
+    height: 55,
+    rel: "noopener noreferrer",
+  },
+  {
+    href: "https://nexoralaunch.com/launch/allwebsitesdesign",
+    src: "https://nexoralaunch.com/badge/allwebsitesdesign.svg?kind=listed&shape=standard&mode=light&size=m&v=2",
+    alt: "Listed on Nexora Launch",
+    width: 250,
+    height: 54,
+    rel: "noopener noreferrer nofollow",
+  },
+  {
+    href: "https://www.launchpact.io/startups?utm_source=badge&utm_medium=embed&utm_campaign=directory-badge",
+    src: "https://www.launchpact.io/badge-listed.png",
+    alt: "Listed on LaunchPact",
+    width: 180,
+    height: 60,
+    rel: "noopener noreferrer",
+  },
+  {
+    href: "https://thesaasdir.com/product/allwebsites-design?ref=badge",
+    src: "https://thesaasdir.com/badge/allwebsites-design.svg",
+    alt: "Featured on TheSaaSDir",
+    width: 160,
+    height: 44,
+    rel: "noopener dofollow",
+  },
+  {
+    href: "https://themicrosaasdir.com/product/allwebsites-design?ref=badge",
+    src: "https://themicrosaasdir.com/badge/allwebsites-design.svg",
+    alt: "Featured on TheMicroSaaSDir",
+    width: 160,
+    height: 44,
+    rel: "noopener dofollow",
+  },
+  {
+    href: "https://theaitoolsdir.com/product/allwebsites-design?ref=badge",
+    src: "https://theaitoolsdir.com/badge/allwebsites-design.svg",
+    alt: "Featured on TheAIToolsDir",
+    width: 160,
+    height: 44,
+    rel: "noopener dofollow",
+  },
+  {
+    href: "https://saaslineup.com/product/allwebsites-design?ref=badge",
+    src: "https://saaslineup.com/badge/allwebsites-design.svg",
+    alt: "Featured on SaaSLineup",
+    width: 160,
+    height: 44,
+    rel: "noopener dofollow",
+  },
+  {
+    href: "https://indielineup.com/product/allwebsites-design?ref=badge",
+    src: "https://indielineup.com/badge/allwebsites-design.svg",
+    alt: "Featured on IndieLineup",
+    width: 160,
+    height: 44,
+    rel: "noopener dofollow",
+  },
+  {
+    href: "https://www.verifiedtools.info/tools/allwebsitesdesign",
+    src: "https://www.verifiedtools.info/badge.svg",
+    alt: "AllWebsites.design on Verified Tools — AI & SaaS tools directory",
+    width: 200,
+    height: 54,
+    rel: "noopener noreferrer",
+  },
+  {
+    href: "https://sellwithboost.com",
+    src: "https://sellwithboost.com/badge/listing.svg",
+    alt: "Listed on Sell With boost",
+    width: 160,
+    height: 40,
+    rel: "noopener noreferrer",
+  },
+  {
+    href: "https://saascubes.com",
+    src: "https://saascubes.com/images/badges/badge-dark.png",
+    alt: "Listed on SaaS Cubes",
+    width: 175,
+    height: 54,
+    rel: "noopener",
+    title: "Listed on SaaS Cubes",
+  },
+  {
+    href: "https://tooldirs.com",
+    src: "https://tooldirs.com/badge/badge_dark.svg",
+    alt: "Featured on ToolDirs",
+    width: 200,
+    height: 54,
+    rel: "noopener",
+  },
+  {
+    href: "https://launchzone.co/tools/allwebsitesdesign",
+    src: "https://launchzone.co/badges/classic-light.svg",
+    alt: "Featured on LaunchZone",
+    width: 150,
+    height: 48,
+    rel: "noopener noreferrer",
+  },
+  {
+    href: "https://weliketools.com/tool/allwebsites",
+    src: "https://weliketools.com/assets/images/badge.png",
+    alt: "We Like Tools",
+    width: 200,
+    height: 54,
+    rel: "noopener",
+  },
+  {
+    href: "https://publishyoursaas.com/listing/allwebsites-design",
+    src: "https://publishyoursaas.com/publishyoursaas-badge.svg",
+    alt: "AllWebsites.Design is listed on publishyoursaas",
+    width: 240,
+    height: 60,
+    rel: "noopener",
+    dataAttributes: { "data-publishyoursaas-badge": "allwebsites-design" },
+  },
+  {
+    href: "https://www.launchvault.dev",
+    src: "https://www.launchvault.dev/images/badges/launch-valut-badge.svg",
+    alt: "Featured on LaunchVault",
+    width: 195,
+    height: 54,
+    rel: "noopener",
+    title: "Featured on LaunchVault",
+  },
+  {
+    href: "https://saasbison.com",
+    src: "https://saasbison.com/badge.png",
+    alt: "Featured on SaaSBison",
+    width: 200,
+    height: 54,
+    rel: "noopener dofollow",
+  },
+  {
+    href: "https://saasfame.com/",
+    src: "https://saasfame.com/badge-dark.svg",
+    alt: "Featured on saasfame.com",
+    width: 200,
+    height: 54,
+    rel: "noopener noreferrer",
+  },
+  {
+    href: "https://showmebest.ai",
+    src: "https://showmebest.ai/badge/feature-badge-dark.webp",
+    alt: "Featured on ShowMeBestAI",
+    width: 220,
+    height: 60,
+    rel: "noopener",
+  },
+  {
+    href: "https://firstlook.tools",
+    src: "https://firstlook.tools/badge/badge_dark.svg",
+    alt: "Featured on First Look",
+    width: 200,
+    height: 54,
+    rel: "noopener",
+  },
+  {
+    href: "https://gets.tools",
+    src: "https://gets.tools/badge/badge_dark.svg",
+    alt: "Featured on Gets.Tools",
+    width: 200,
+    height: 54,
+    rel: "noopener",
+  },
+  {
+    href: "https://sumodir.com",
+    src: "https://sumodir.com/badge.png",
+    alt: "Featured on SumoDir",
+    width: 200,
+    height: 54,
+    rel: "noopener dofollow",
+  },
+  {
+    href: "https://dododirectory.com",
+    src: "https://dododirectory.com/badge-dark.png",
+    alt: "Featured on DodoDirectory",
+    width: 200,
+    height: 54,
+    rel: "noopener dofollow",
+  },
+  {
+    href: "https://yo.directory",
+    src: "https://assets.yo.directory/badges/yo-directory-featured-dark.svg",
+    alt: "Featured on Yo.directory",
+    width: 260,
+    height: 94,
+    rel: "noopener dofollow",
+  },
+  {
+    href: "https://productwing.com/product/allwebsites",
+    src: "https://productwing.com/assets/images/badge-dark.png",
+    alt: "Product Wing",
+    width: 200,
+    height: 54,
+    rel: "noopener",
+  },
+  {
+    href: "https://startupbenchmarks.com/product/allwebsites",
+    src: "https://startupbenchmarks.com/assets/images/badge-dark.png",
+    alt: "Startup Benchmarks",
+    width: 200,
+    height: 54,
+    rel: "noopener",
+  },
+  {
+    href: "https://newtools.site/item/allwebsitesdesign",
+    src: "https://newtools.site/badges/newtool-dark.png",
+    alt: "Featured on NewTools.site",
+    width: 200,
+    height: 54,
+    rel: "noopener noreferrer",
+  },
+  {
+    href: "https://startuptrusted.com?ref=allwebsites.design",
+    src: "https://startuptrusted.com/api/badge?type=featured&style=dark",
+    alt: "AllWebsites.Design on StartupTrusted",
+    width: 240,
+    height: 54,
+    rel: "noopener",
+  },
+  {
+    href: "https://nicklaunches.com/products/allwebsites-design/",
+    src: "https://nicklaunches.com/badges/featured-dark.png",
+    alt: "AllWebsites.Design on Nick Launches",
+    width: 244,
+    height: 56,
+    rel: "noopener",
+  },
+  {
+    href: "https://listmysaas.xyz",
+    src: "https://listmysaas.xyz/listmysaasbadgedarkmode.svg",
+    alt: "Featured on ListMySaaS",
+    width: 125,
+    height: 44,
     rel: "noopener",
   },
 ];
@@ -275,35 +520,61 @@ export default function Footer() {
       </div>
 
       <div className="border-t border-line">
-        <div className="wrap py-7">
-          <p className="text-[12px] font-semibold uppercase tracking-[0.14em] text-muted">
-            Listed on
-          </p>
-          <div className="mt-4 flex flex-wrap items-center gap-x-5 gap-y-4">
-            {FEATURED.map((badge) => (
-              <a
-                key={badge.href}
-                href={badge.href}
-                target="_blank"
-                rel={badge.rel}
-                title={badge.title}
-                className="inline-flex items-center opacity-80 transition-opacity hover:opacity-100"
-              >
-                {/* External launch badges: served by each directory, not our optimizer. */}
-                {/* eslint-disable-next-line @next/next/no-img-element */}
-                <img
-                  src={badge.src}
-                  alt={badge.alt}
-                  width={badge.width}
-                  height={badge.height}
-                  loading="lazy"
-                  className="h-8 w-auto sm:h-9"
-                />
-              </a>
-            ))}
+        <p className="wrap pt-3 text-[11px] font-semibold uppercase tracking-[0.14em] text-muted">
+          Listed on
+        </p>
+        <div className="badge-marquee mt-2 overflow-hidden py-3">
+          <div className="badge-marquee-track flex items-center">
+            <FeaturedBadgeRow badges={FEATURED} />
+            <FeaturedBadgeRow badges={FEATURED} clone />
           </div>
         </div>
+        <Script
+          src="https://nexoralaunch.com/badge/allwebsitesdesign.js"
+          strategy="lazyOnload"
+        />
       </div>
     </footer>
+  );
+}
+
+function FeaturedBadgeRow({
+  badges,
+  clone = false,
+}: {
+  badges: typeof FEATURED;
+  clone?: boolean;
+}) {
+  return (
+    <ul
+      className={`flex shrink-0 items-center gap-3 px-3 sm:gap-4 ${clone ? "badge-marquee-clone" : ""}`}
+      aria-hidden={clone || undefined}
+    >
+      {badges.map((badge) => (
+        <li key={`${clone ? "clone-" : ""}${badge.href}`} className="shrink-0">
+          <a
+            href={badge.href}
+            target="_blank"
+            rel={badge.rel}
+            title={badge.title}
+            tabIndex={clone ? -1 : undefined}
+            className="inline-flex items-center opacity-80 transition-opacity hover:opacity-100"
+            {...badge.dataAttributes}
+          >
+            {/* External launch badges: served by each directory, not our optimizer. */}
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img
+              src={badge.src}
+              alt={clone ? "" : badge.alt}
+              width={badge.width}
+              height={badge.height}
+              loading="lazy"
+              decoding="async"
+              className="h-5 w-auto sm:h-6"
+            />
+          </a>
+        </li>
+      ))}
+    </ul>
   );
 }
