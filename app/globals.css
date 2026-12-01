@@ -416,6 +416,28 @@
   to   { opacity: 1; }
 }
 
+/* Footer directory ticker. 80s is 0.5x a 40s logo-slide. */
+@keyframes badge-marquee {
+  from { transform: translate3d(0, 0, 0); }
+  to { transform: translate3d(-50%, 0, 0); }
+}
+
+.badge-marquee {
+  --badge-marquee-duration: 80s;
+  mask-image: linear-gradient(90deg, transparent, #000 2.5rem, #000 calc(100% - 2.5rem), transparent);
+}
+
+.badge-marquee-track {
+  width: max-content;
+  animation: badge-marquee var(--badge-marquee-duration) linear infinite;
+  will-change: transform;
+}
+
+.badge-marquee:hover .badge-marquee-track,
+.badge-marquee:focus-within .badge-marquee-track {
+  animation-play-state: paused;
+}
+
 @media (prefers-reduced-motion: reduce) {
   html {
     scroll-behavior: auto;
@@ -426,5 +448,16 @@
     animation-duration: 0.001ms !important;
     animation-iteration-count: 1 !important;
     transition-duration: 0.001ms !important;
+  }
+  .badge-marquee {
+    mask-image: none;
+    overflow-x: auto;
+  }
+  .badge-marquee-track {
+    animation: none !important;
+    transform: none !important;
+  }
+  .badge-marquee-clone {
+    display: none;
   }
 }

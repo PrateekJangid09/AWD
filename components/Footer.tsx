@@ -520,41 +520,61 @@ export default function Footer() {
       </div>
 
       <div className="border-t border-line">
-        <div className="wrap py-7">
-          <p className="text-[12px] font-semibold uppercase tracking-[0.14em] text-muted">
-            Listed on
-          </p>
-          <div className="mt-4 flex flex-wrap items-center gap-x-5 gap-y-4">
-            {FEATURED.map((badge) => (
-              <a
-                key={badge.href}
-                href={badge.href}
-                target="_blank"
-                rel={badge.rel}
-                title={badge.title}
-                className="inline-flex items-center opacity-80 transition-opacity hover:opacity-100"
-                {...badge.dataAttributes}
-              >
-                {/* External launch badges: served by each directory, not our optimizer. */}
-                {/* eslint-disable-next-line @next/next/no-img-element */}
-                <img
-                  src={badge.src}
-                  alt={badge.alt}
-                  width={badge.width}
-                  height={badge.height}
-                  loading="lazy"
-                  decoding="async"
-                  className="h-8 w-auto sm:h-9"
-                />
-              </a>
-            ))}
+        <p className="wrap pt-3 text-[11px] font-semibold uppercase tracking-[0.14em] text-muted">
+          Listed on
+        </p>
+        <div className="badge-marquee mt-2 overflow-hidden py-3">
+          <div className="badge-marquee-track flex items-center">
+            <FeaturedBadgeRow badges={FEATURED} />
+            <FeaturedBadgeRow badges={FEATURED} clone />
           </div>
-          <Script
-            src="https://nexoralaunch.com/badge/allwebsitesdesign.js"
-            strategy="lazyOnload"
-          />
         </div>
+        <Script
+          src="https://nexoralaunch.com/badge/allwebsitesdesign.js"
+          strategy="lazyOnload"
+        />
       </div>
     </footer>
+  );
+}
+
+function FeaturedBadgeRow({
+  badges,
+  clone = false,
+}: {
+  badges: typeof FEATURED;
+  clone?: boolean;
+}) {
+  return (
+    <ul
+      className={`flex shrink-0 items-center gap-3 px-3 sm:gap-4 ${clone ? "badge-marquee-clone" : ""}`}
+      aria-hidden={clone || undefined}
+    >
+      {badges.map((badge) => (
+        <li key={`${clone ? "clone-" : ""}${badge.href}`} className="shrink-0">
+          <a
+            href={badge.href}
+            target="_blank"
+            rel={badge.rel}
+            title={badge.title}
+            tabIndex={clone ? -1 : undefined}
+            className="inline-flex items-center opacity-80 transition-opacity hover:opacity-100"
+            {...badge.dataAttributes}
+          >
+            {/* External launch badges: served by each directory, not our optimizer. */}
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img
+              src={badge.src}
+              alt={clone ? "" : badge.alt}
+              width={badge.width}
+              height={badge.height}
+              loading="lazy"
+              decoding="async"
+              className="h-5 w-auto sm:h-6"
+            />
+          </a>
+        </li>
+      ))}
+    </ul>
   );
 }
