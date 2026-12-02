@@ -20,7 +20,7 @@ export default function PageTypeBrowser({ groups }: { groups: PageKindGroup[] })
 
   return (
     <div>
-      <div role="tablist" aria-label="Page type" className="flex flex-wrap gap-2">
+      <div role="tablist" aria-label="Page type" className="flex flex-wrap gap-x-space-5 gap-y-space-2">
         {groups.map((g) => {
           const selected = g.label === group.label;
           return (
@@ -35,7 +35,7 @@ export default function PageTypeBrowser({ groups }: { groups: PageKindGroup[] })
               className="chip"
             >
               {g.title}
-              <span className="text-[12px] tabular-nums text-muted">{g.total}</span>
+              <span className="text-[13px] tabular-nums text-muted">{g.total}</span>
             </button>
           );
         })}
@@ -45,7 +45,7 @@ export default function PageTypeBrowser({ groups }: { groups: PageKindGroup[] })
         id="page-type-panel"
         role="tabpanel"
         aria-labelledby={`tab-${group.label}`}
-        className="relative mt-8 min-h-[200px]"
+        className="relative mt-space-6 min-h-[200px]"
       >
         <AnimatePresence mode="wait" initial={false}>
           <m.ul

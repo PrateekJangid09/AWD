@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { Archivo, Instrument_Serif, JetBrains_Mono, Nanum_Pen_Script } from "next/font/google";
+import { Archivo, Sora } from "next/font/google";
 import "./globals.css";
 import Nav from "@/components/Nav";
 import Footer from "@/components/Footer";
@@ -7,7 +7,6 @@ import CookieBanner from "@/components/CookieBanner";
 import ConsentScripts from "@/components/ConsentScripts";
 import JsonLd from "@/components/JsonLd";
 import MotionProvider from "@/components/motion/MotionProvider";
-import WaveField from "@/components/motion/WaveField";
 import { liveCategories } from "@/lib/canonical";
 import {
   DEFAULT_DESCRIPTION,
@@ -18,29 +17,16 @@ import {
   globalGraph,
 } from "@/lib/seo";
 
-const serif = Instrument_Serif({
+const heading = Sora({
   subsets: ["latin"],
-  weight: "400",
-  style: ["normal", "italic"],
-  variable: "--font-serif",
+  weight: ["500", "600", "700"],
+  variable: "--font-heading",
   display: "swap",
 });
-const sans = Archivo({
+const body = Archivo({
   subsets: ["latin"],
   weight: ["400", "500", "600", "700"],
-  variable: "--font-sans",
-  display: "swap",
-});
-const hand = Nanum_Pen_Script({
-  subsets: ["latin"],
-  weight: "400",
-  variable: "--font-hand",
-  display: "swap",
-});
-const mono = JetBrains_Mono({
-  subsets: ["latin"],
-  weight: ["400", "500"],
-  variable: "--font-mono",
+  variable: "--font-body",
   display: "swap",
 });
 
@@ -85,7 +71,7 @@ export default function RootLayout({
   return (
     <html
       lang="en"
-      className={`${serif.variable} ${sans.variable} ${hand.variable} ${mono.variable}`}
+      className={`${heading.variable} ${body.variable}`}
       suppressHydrationWarning
     >
       <head>
@@ -96,7 +82,7 @@ export default function RootLayout({
           <style>{`[data-reveal]{opacity:1!important;transform:none!important}`}</style>
         </noscript>
       </head>
-      <body className="relative min-h-screen text-ink antialiased">
+      <body className="relative min-h-screen bg-paper text-ink antialiased">
         <JsonLd data={globalGraph()} />
         <ConsentScripts />
         <a
@@ -106,7 +92,6 @@ export default function RootLayout({
           Skip to content
         </a>
         <MotionProvider>
-          <WaveField />
           <Nav categories={navCategories} />
           <main id="main" className="relative">
             {children}
