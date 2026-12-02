@@ -31,13 +31,13 @@ export default function SiteCard({
           />
         ) : (
           <div className="absolute inset-0 grid place-items-center p-6">
-            <span className="font-serif text-2xl text-muted">{site.name}</span>
+            <span className="font-heading text-2xl text-muted">{site.name}</span>
           </div>
         )}
       </div>
 
-      <div className="mt-3 flex min-w-0 items-baseline justify-between gap-3">
-        <p className="min-w-0 truncate text-[17px] font-semibold tracking-[-0.01em] text-ink underline decoration-transparent decoration-[1.5px] underline-offset-[5px] transition-colors group-hover:decoration-orange">
+      <div className="mt-space-3 flex min-w-0 items-baseline justify-between gap-space-3">
+        <p className="min-w-0 truncate text-[17px] font-semibold text-ink underline decoration-transparent decoration-[1.5px] underline-offset-[5px] transition-colors group-hover:decoration-orange">
           {site.name}
         </p>
         <span className="shrink-0 text-[12.5px] text-muted">{site.style}</span>

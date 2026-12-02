@@ -15,20 +15,17 @@ export default function ToolIndex({ tools }: { tools: Tool[] }) {
   const current = tools.find((t) => t.slug === active) ?? tools[0];
 
   return (
-    <div className="grid grid-cols-1 gap-10 lg:grid-cols-[7fr_5fr] lg:items-start">
-      <ul className="border-t border-ink">
-        {tools.map((t, i) => (
+    <div className="grid grid-cols-1 gap-space-8 lg:grid-cols-[7fr_5fr] lg:items-start">
+      <ul>
+        {tools.map((t) => (
           <li key={t.slug}>
             <a
               href={`/tools/${t.slug}`}
               onMouseEnter={() => setActive(t.slug)}
               onFocus={() => setActive(t.slug)}
-              className="index-row group !items-center !py-5 sm:!py-6"
+              className="index-row group !items-center !py-space-5 sm:!py-space-6"
             >
-              <span className="hidden w-8 shrink-0 text-[13px] tabular-nums text-muted min-[400px]:inline">
-                {String(i + 1).padStart(2, "0")}
-              </span>
-              <span className="w-32 shrink-0 text-[12px] font-bold uppercase tracking-[0.12em] text-ink sm:w-48 sm:text-[13px]">
+              <span className="w-32 shrink-0 font-heading text-[15px] font-semibold text-ink sm:w-48 sm:text-[16px]">
                 {t.name}
               </span>
               <span className="flex-1 text-[15px] text-soft sm:text-[16px]">{t.tagline}</span>
@@ -44,7 +41,7 @@ export default function ToolIndex({ tools }: { tools: Tool[] }) {
       </ul>
 
       <div className="relative hidden lg:block">
-        <div className="shot aspect-[16/10] rotate-[1.2deg]">
+        <div className="shot aspect-[16/10]">
           <AnimatePresence initial={false}>
             <m.div
               key={current.slug}
