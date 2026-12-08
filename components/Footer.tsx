@@ -444,7 +444,7 @@ export default function Footer() {
         <div className="grid grid-cols-2 gap-x-6 gap-y-10 sm:grid-cols-3 md:grid-cols-5">
           {COLS.map((col) => (
             <div key={col.title}>
-              <p className="text-[12px] font-semibold uppercase tracking-[0.14em] text-muted">
+              <p className="text-[14px] font-medium text-soft">
                 {col.title}
               </p>
               <ul className="mt-4 space-y-2.5">
@@ -465,7 +465,7 @@ export default function Footer() {
         <div className="wrap grid gap-8 border-t border-line py-8 lg:grid-cols-2">
           {popular.length > 0 && (
             <div>
-              <p className="text-[12px] font-semibold uppercase tracking-[0.14em] text-muted">
+              <p className="text-[14px] font-medium text-soft">
                 Popular categories
               </p>
               <ul className="mt-3 flex flex-wrap gap-x-4 gap-y-2">
@@ -481,7 +481,7 @@ export default function Footer() {
           )}
           {research.length > 0 && (
             <div>
-              <p className="text-[12px] font-semibold uppercase tracking-[0.14em] text-muted">
+              <p className="text-[14px] font-medium text-soft">
                 Latest research
               </p>
               <ul className="mt-3 space-y-2">
@@ -520,7 +520,7 @@ export default function Footer() {
       </div>
 
       <div className="border-t border-line">
-        <p className="wrap pt-3 text-[11px] font-semibold uppercase tracking-[0.14em] text-muted">
+        <p className="wrap pt-space-3 text-[13px] font-medium text-soft">
           Listed on
         </p>
         <div className="badge-marquee mt-2 overflow-hidden py-3">

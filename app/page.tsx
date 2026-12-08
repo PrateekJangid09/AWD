@@ -1,17 +1,14 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import Image from "next/image";
 import { MagnifyingGlass } from "@phosphor-icons/react/dist/ssr";
 import SiteCard from "@/components/SiteCard";
 import JsonLd from "@/components/JsonLd";
 import Reveal from "@/components/Reveal";
-import HandUnderline from "@/components/motion/HandUnderline";
-import HeroCollage, { type CollageShot } from "@/components/home/HeroCollage";
 import ToolIndex from "@/components/home/ToolIndex";
 import PageTypeBrowser, { type PageKindGroup } from "@/components/home/PageTypeBrowser";
-import { ArrowDown, Note } from "@/components/Doodles";
 import { TOOLS, type CardSite } from "@/lib/catalog";
 import {
-  CANONICAL,
   DATASET,
   canonicalCards,
   getCanonical,
@@ -36,9 +33,7 @@ export const metadata: Metadata = {
   openGraph: homeOg ? { ...homeOg, url: undefined } : undefined,
 };
 
-// Curator picks. Records are looked up live; a slug that leaves the archive
-// simply drops out instead of rendering a stale card.
-const HERO_PICKS = ["copilot-money", "sebastiancamargo", "breeder", "houseofhoney"];
+const HERO_SHOT = "copilot-money";
 const FEATURED_PICKS = [
   "cursor",
   "harrymoses",
@@ -72,11 +67,8 @@ export default function Home() {
   const categories = liveCategories().filter((c) => c.count > 0);
   const posts = publishedPosts();
 
-  const collage: CollageShot[] = HERO_PICKS.flatMap((slug) => {
-    const rec = getCanonical(slug);
-    const src = rec ? thumbnailPath(rec) : null;
-    return rec && src ? [{ slug, name: rec.identity.name, src }] : [];
-  });
+  const heroRec = getCanonical(HERO_SHOT);
+  const heroSrc = heroRec ? thumbnailPath(heroRec) : null;
 
   const featured: CardSite[] = [
     ...FEATURED_PICKS.flatMap((slug) => (bySlug.has(slug) ? [bySlug.get(slug)!] : [])),
@@ -103,7 +95,6 @@ export default function Home() {
     };
   }).filter((g) => g.items.length > 0);
 
-  const chips = categories.filter((c) => c.slug !== "other").slice(0, 6);
   const pageTotal = new Set(
     PAGE_KINDS.flatMap(({ label }) => recordsWithPage(label).map((r) => r.site.identity.slug)),
   ).size;
@@ -120,35 +111,22 @@ export default function Home() {
         })}
       />
 
-      {/* ── Hero ── */}
-      <section className="relative overflow-hidden border-b border-line">
-        <div className="wrap grid grid-cols-1 items-center gap-14 pb-16 pt-12 sm:pt-16 lg:grid-cols-12 lg:gap-8 lg:pb-24 lg:pt-20">
-          <div className="min-w-0 lg:col-span-6 xl:col-span-6">
-            <p className="eyebrow anim-up text-ink">A curated gallery of real websites</p>
-
-            <h1
-              className="mega anim-up mt-6 max-w-[13ch] text-[42px] min-[380px]:text-[50px] sm:text-[76px] lg:text-[84px] xl:text-[100px]"
-              style={{ animationDelay: "60ms" }}
-            >
-              Discover the best{" "}
-              <HandUnderline delay={0.55}>website</HandUnderline> designs on the internet.
+      <section className="relative overflow-hidden">
+        <div className="wrap grid grid-cols-1 items-center gap-space-8 pb-space-8 pt-space-7 lg:grid-cols-12 lg:gap-space-8 lg:pb-space-10 lg:pt-space-9">
+          <div className="stack-5 min-w-0 lg:col-span-6">
+            <h1 className="mega max-w-[14ch] text-[40px] min-[380px]:text-[48px] sm:text-[64px] lg:text-[72px] xl:text-[84px]">
+              Discover the best website designs on the internet
             </h1>
 
-            <p
-              className="anim-up mt-7 max-w-[56ch] text-pretty text-[17px] leading-[1.55] text-soft sm:text-[19px]"
-              style={{ animationDelay: "120ms" }}
-            >
-              A curated archive of {all.length.toLocaleString()} real websites across SaaS,
-              portfolios, agencies, e-commerce and more. Each record shows the live page, its
-              colour palette, typefaces and detected technology, and five free colour tools
-              help you put what you find to work.
+            <p className="max-w-[52ch] text-pretty text-[17px] leading-relaxed text-soft sm:text-[18px]">
+              An archive of {all.length.toLocaleString()} live websites with colour, type, and
+              technology notes, plus free tools to put those findings to work.
             </p>
 
             <form
               action="/archive"
               role="search"
-              className="anim-up mt-9 flex h-[60px] w-full max-w-[660px] items-center rounded-[6px] border border-ink bg-surface pl-4 transition-colors focus-within:border-orange sm:h-[64px]"
-              style={{ animationDelay: "180ms" }}
+              className="flex h-[56px] w-full max-w-[640px] items-center border border-ink bg-surface pl-space-4 focus-within:border-orange sm:h-[60px]"
             >
               <label htmlFor="hero-search" className="sr-only">
                 Search websites, categories or technologies
@@ -158,8 +136,8 @@ export default function Home() {
                 id="hero-search"
                 name="q"
                 type="search"
-                placeholder="Search sites, categories or tech…"
-                className="h-full min-w-0 flex-1 bg-transparent px-3 text-[16px] text-ink outline-none placeholder:text-muted"
+                placeholder="Search sites, categories or tech"
+                className="h-full min-w-0 flex-1 bg-transparent px-space-3 text-[16px] text-ink outline-none placeholder:text-muted"
                 style={{ borderRadius: 0, boxShadow: "none" }}
               />
               <button
@@ -169,64 +147,47 @@ export default function Home() {
                 Search
               </button>
             </form>
-
-            <div className="anim-up mt-5 flex flex-wrap gap-2" style={{ animationDelay: "230ms" }}>
-              {chips.map((c) => (
-                <Link key={c.slug} href={`/c/${c.slug}`} className="chip">
-                  {c.name}
-                </Link>
-              ))}
-            </div>
-
-            <dl
-              className="anim-up mt-10 grid max-w-[620px] grid-cols-2 gap-y-6 sm:grid-cols-3 sm:divide-x sm:divide-line"
-              style={{ animationDelay: "280ms" }}
-            >
-              {[
-                [all.length.toLocaleString(), "Websites studied"],
-                [String(categories.length), "Categories"],
-                [formatMonth(DATASET.updatedAt), "Archive updated"],
-              ].map(([value, label], i) => (
-                <div key={label} className={i === 0 ? "pr-6" : "sm:px-6"}>
-                  <dt className="text-[12px] font-semibold uppercase tracking-[0.14em] text-muted">
-                    {label}
-                  </dt>
-                  <dd className="mt-1.5 font-serif text-[34px] leading-none text-ink sm:text-[40px]">
-                    {value}
-                  </dd>
-                </div>
-              ))}
-            </dl>
           </div>
 
-          <div className="min-w-0 lg:col-span-6 lg:pl-6">
-            <HeroCollage shots={collage} />
+          <div className="min-w-0 lg:col-span-6">
+            {heroRec && heroSrc ? (
+              <Link href={`/archive/${heroRec.identity.slug}`} prefetch={false} className="group block">
+                <span className="shot block aspect-[16/10] transition-colors duration-150 group-hover:border-orange">
+                  <Image
+                    src={heroSrc}
+                    alt={`Screenshot of the ${heroRec.identity.name} homepage`}
+                    fill
+                    unoptimized
+                    priority
+                    sizes="(max-width: 1024px) 90vw, 45vw"
+                    className="object-cover object-top"
+                  />
+                </span>
+                <span className="mt-space-3 block text-[15px] font-medium text-soft">
+                  {heroRec.identity.name}
+                </span>
+              </Link>
+            ) : null}
           </div>
         </div>
       </section>
 
-      {/* ── From the archive ── */}
-      <section className="py-20 sm:py-28 lg:py-36">
+      <section className="section-y">
         <div className="wrap">
-          <Reveal className="flex flex-col gap-6 sm:flex-row sm:items-end sm:justify-between">
-            <div className="relative">
-              <p className="eyebrow text-ink">From the archive</p>
-              <h2 className="display mt-5 max-w-[16ch] text-[42px] sm:text-[60px] lg:text-[68px]">
-                Websites worth studying this month.
+          <Reveal className="flex flex-col gap-space-5 sm:flex-row sm:items-end sm:justify-between">
+            <div className="stack-3 max-w-[36ch]">
+              <h2 className="display text-[36px] sm:text-[48px] lg:text-[56px]">
+                Websites worth studying this month
               </h2>
-              <div className="absolute -right-40 bottom-0 hidden items-end gap-1 xl:flex">
-                <Note>curator picks</Note>
-                <ArrowDown className="h-12 w-7 text-ink" />
-              </div>
             </div>
             <Link href="/archive" className="btn-ghost self-start sm:self-auto">
               Browse all {all.length.toLocaleString()}
             </Link>
           </Reveal>
 
-          <div className="mt-12 grid grid-cols-1 gap-x-6 gap-y-12 min-[480px]:grid-cols-2 lg:grid-cols-4">
+          <div className="mt-space-7 grid grid-cols-1 gap-x-space-5 gap-y-space-7 min-[480px]:grid-cols-2 lg:grid-cols-4">
             {featured.map((site, i) => (
-              <Reveal key={site.slug} delay={(i % 4) * 70}>
+              <Reveal key={site.slug} delay={(i % 4) * 50}>
                 <SiteCard site={site} />
               </Reveal>
             ))}
@@ -234,78 +195,69 @@ export default function Home() {
         </div>
       </section>
 
-      {/* ── Browse by industry: a typographic index ── */}
-      <section className="border-y border-line bg-bone/70 py-20 sm:py-28">
-        <div className="wrap grid gap-12 lg:grid-cols-12">
-          <Reveal className="lg:col-span-4">
-            <p className="eyebrow text-ink">Browse by industry</p>
-            <h2 className="display mt-5 text-[42px] sm:text-[56px]">Pick a sector, compare its choices.</h2>
-            <p className="mt-5 max-w-[42ch] text-[16px] leading-relaxed text-soft">
-              Every category is counted from the live record set, so the numbers move as
-              the archive grows.
+      <section className="section-y bg-bone">
+        <div className="wrap grid gap-space-7 lg:grid-cols-12">
+          <Reveal className="stack-4 lg:col-span-4">
+            <h2 className="display text-[36px] sm:text-[48px]">Browse by industry</h2>
+            <p className="max-w-[40ch] text-[16px] leading-relaxed text-soft">
+              Compare how each sector handles colour, type, and layout.
             </p>
-            <Link href="/c" className="btn-ghost mt-8">
+            <Link href="/c" className="btn-ghost self-start">
               All {categories.length} categories
             </Link>
           </Reveal>
-          <ol className="grid border-t border-ink sm:grid-cols-2 sm:gap-x-10 lg:col-span-8">
-            {categories.filter((c) => c.slug !== "other").slice(0, 14).map((c, i) => (
-              <li key={c.slug}>
-                <Link href={`/c/${c.slug}`} className="index-row group !py-4">
-                  <span className="w-7 shrink-0 text-[13px] tabular-nums text-muted">
-                    {String(i + 1).padStart(2, "0")}
-                  </span>
-                  <span className="flex-1 font-serif text-[26px] leading-tight text-ink sm:text-[28px]">
-                    {c.name}
-                  </span>
-                  <span className="text-[14px] tabular-nums text-muted">{c.count}</span>
-                </Link>
-              </li>
-            ))}
-          </ol>
+          <ul className="grid sm:grid-cols-2 sm:gap-x-space-8 lg:col-span-8">
+            {categories
+              .filter((c) => c.slug !== "other")
+              .slice(0, 14)
+              .map((c) => (
+                <li key={c.slug}>
+                  <Link href={`/c/${c.slug}`} className="index-row group !py-space-4">
+                    <span className="flex-1 font-heading text-[22px] leading-tight text-ink sm:text-[24px]">
+                      {c.name}
+                    </span>
+                    <span className="text-[14px] tabular-nums text-muted">{c.count}</span>
+                  </Link>
+                </li>
+              ))}
+          </ul>
         </div>
       </section>
 
-      {/* ── Browse by page ── */}
       {pageGroups.length > 0 && (
-        <section className="py-20 sm:py-28 lg:py-36">
+        <section className="section-y">
           <div className="wrap">
-            <Reveal className="grid gap-6 lg:grid-cols-12 lg:items-end">
+            <Reveal className="grid gap-space-5 lg:grid-cols-12 lg:items-end">
               <div className="lg:col-span-7">
-                <p className="eyebrow text-ink">Browse by page</p>
-                <h2 className="display mt-5 text-[42px] sm:text-[60px] lg:text-[68px]">
-                  Don&apos;t just study the homepage.
+                <h2 className="display text-[36px] sm:text-[48px] lg:text-[56px]">
+                  Look past the homepage
                 </h2>
               </div>
-              <p className="max-w-[48ch] text-[16px] leading-relaxed text-soft lg:col-span-5">
-                {pageTotal} records also carry captures of their pricing, about, careers or
-                contact pages, so you can see how a site carries its design past the first
-                screen.
+              <p className="max-w-[44ch] text-[16px] leading-relaxed text-soft lg:col-span-5">
+                {pageTotal} records also include pricing, about, careers, or contact pages.
               </p>
             </Reveal>
-            <Reveal className="mt-10">
+            <Reveal className="mt-space-6">
               <PageTypeBrowser groups={pageGroups} />
             </Reveal>
           </div>
         </section>
       )}
 
-      {/* ── Tools ── */}
-      <section className="border-t border-line py-20 sm:py-28 lg:py-36">
+      <section className="section-y">
         <div className="wrap">
-          <Reveal className="mb-12 grid gap-6 lg:grid-cols-12 lg:items-end">
+          <Reveal className="mb-space-7 grid gap-space-5 lg:grid-cols-12 lg:items-end">
             <div className="lg:col-span-7">
-              <p className="eyebrow text-ink">Tools for what you find</p>
-              <h2 className="display mt-5 text-[42px] sm:text-[60px] lg:text-[68px]">
-                Take a palette from study to build.
+              <h2 className="display text-[36px] sm:text-[48px] lg:text-[56px]">
+                Take a palette from study to build
               </h2>
             </div>
-            <div className="lg:col-span-5">
-              <p className="max-w-[48ch] text-[16px] leading-relaxed text-soft">
+            <div className="stack-5 lg:col-span-5">
+              <p className="max-w-[44ch] text-[16px] leading-relaxed text-soft">
                 Five browser tools, free and without signup. The same engines ship as Figma
-                plugins: three free uses each, then $3/month or $30/year for the suite.
+                plugins with three free uses each.
               </p>
-              <div className="mt-6 flex flex-wrap gap-3">
+              <div className="flex flex-wrap gap-space-3">
                 <Link href="/tools" className="btn-dark">
                   All tools
                 </Link>
@@ -321,39 +273,35 @@ export default function Home() {
         </div>
       </section>
 
-      {/* ── Research ── */}
       {posts.length > 0 && (
-        <section className="border-t border-line py-20 sm:py-28">
+        <section className="section-y">
           <div className="wrap">
-            <Reveal className="flex flex-col gap-6 sm:flex-row sm:items-end sm:justify-between">
-              <div>
-                <p className="eyebrow text-ink">Research</p>
-                <h2 className="display mt-5 max-w-[18ch] text-[42px] sm:text-[56px]">
-                  What the archive shows, measured.
-                </h2>
+            <Reveal className="flex flex-col gap-space-5 sm:flex-row sm:items-end sm:justify-between">
+              <div className="max-w-[28ch]">
+                <h2 className="display text-[36px] sm:text-[48px]">What the archive shows</h2>
               </div>
               <Link href="/resources" className="btn-ghost self-start sm:self-auto">
                 All resources
               </Link>
             </Reveal>
-            <ul className="mt-12 border-t border-ink">
+            <ul className="mt-space-7">
               {posts.map((post, i) => (
-                <Reveal as="li" key={post.slug} delay={i * 60}>
+                <Reveal as="li" key={post.slug} delay={i * 40}>
                   <Link
                     href={`/blogs/${post.slug}`}
-                    className="index-row group grid !items-baseline gap-y-2 !py-7 sm:grid-cols-[180px_1fr_auto] sm:gap-x-10"
+                    className="index-row group grid !items-baseline gap-y-space-2 !py-space-6 sm:grid-cols-[160px_1fr_auto] sm:gap-x-space-8"
                   >
-                    <span className="font-serif text-[44px] leading-none text-ink">
+                    <span className="font-heading text-[36px] leading-none text-ink sm:text-[40px]">
                       {post.keyStat.value}
                     </span>
                     <span>
-                      <span className="block text-[19px] font-semibold leading-snug tracking-[-0.01em] text-ink sm:text-[21px]">
+                      <span className="block text-[18px] font-semibold leading-snug text-ink sm:text-[20px]">
                         {post.h1}
                       </span>
-                      <span className="mt-1.5 block text-[14.5px] text-muted">{post.keyStat.label}</span>
+                      <span className="mt-space-2 block text-[14px] text-soft">{post.keyStat.label}</span>
                     </span>
-                    <span className="text-[13px] font-medium text-muted">
-                      {post.readingMinutes} min read →
+                    <span className="text-[14px] font-medium text-soft">
+                      {post.readingMinutes} min read
                     </span>
                   </Link>
                 </Reveal>
@@ -363,39 +311,57 @@ export default function Home() {
         </section>
       )}
 
-      {/* ── Curator note + submit ── */}
-      <section className="border-t border-line py-20 sm:py-28 lg:py-36">
-        <div className="wrap grid gap-16 lg:grid-cols-12">
-          <Reveal className="lg:col-span-7">
-            <p className="eyebrow text-ink">Curator note</p>
-            <blockquote className="mt-6 font-serif text-[34px] leading-[1.08] tracking-[-0.02em] text-ink sm:text-[46px]">
-              &ldquo;We save websites worth studying, then go deeper than the homepage. If
-              a palette, typeface or stack can&apos;t be verified, the record says so
-              instead of guessing.&rdquo;
-            </blockquote>
-            <Link href="/editorial-guidelines" className="link-underline mt-6 inline-block text-[15px] font-semibold text-ink">
-              Read the curation rules →
+      <section className="section-y">
+        <div className="wrap grid gap-space-8 lg:grid-cols-12">
+          <Reveal className="stack-5 lg:col-span-7">
+            <h2 className="display text-[32px] sm:text-[42px]">
+              We save websites worth studying, then go deeper than the first screen
+            </h2>
+            <p className="max-w-[48ch] text-[16px] leading-relaxed text-soft">
+              If a palette, typeface, or stack can&apos;t be verified, the record says so
+              instead of guessing.
+            </p>
+            <Link
+              href="/editorial-guidelines"
+              className="link-underline inline-block text-[15px] font-semibold text-ink"
+            >
+              Read the curation rules
             </Link>
           </Reveal>
 
-          <Reveal className="relative lg:col-span-5 lg:self-end" delay={80}>
-            <div className="relative rounded-[6px] border border-ink bg-surface p-8 sm:p-10">
-              <span aria-hidden className="tape -top-3 right-10 rotate-[3deg]" />
-              <h2 className="display text-[38px] sm:text-[46px]">Found something worth saving?</h2>
-              <p className="mt-4 text-[16px] leading-relaxed text-soft">
-                Send us a real, live website. Every submission is reviewed against the
-                editorial guidelines before it joins the archive.
-              </p>
-              <div className="mt-8 flex flex-wrap gap-3">
-                <Link href="/submit" className="btn-primary">
-                  Submit a website
-                </Link>
-                <Link href="/editorial-guidelines" className="btn-ghost">
-                  Curation rules
-                </Link>
-              </div>
+          <Reveal className="stack-5 lg:col-span-5 lg:self-end" delay={60}>
+            <h2 className="display text-[32px] sm:text-[40px]">Found something worth saving?</h2>
+            <p className="text-[16px] leading-relaxed text-soft">
+              Send a live website. Every submission is reviewed before it joins the archive.
+            </p>
+            <div className="flex flex-wrap gap-space-3">
+              <Link href="/submit" className="btn-primary">
+                Submit a website
+              </Link>
+              <Link href="/editorial-guidelines" className="btn-ghost">
+                Curation rules
+              </Link>
             </div>
           </Reveal>
+        </div>
+      </section>
+
+      <section className="pb-space-8">
+        <div className="wrap">
+          <dl className="grid max-w-[720px] grid-cols-2 gap-y-space-5 sm:grid-cols-3 sm:gap-x-space-6">
+            {[
+              [all.length.toLocaleString(), "Websites studied"],
+              [String(categories.length), "Categories"],
+              [formatMonth(DATASET.updatedAt), "Archive updated"],
+            ].map(([value, label]) => (
+              <div key={label} className="stack-2">
+                <dt className="text-[14px] font-medium text-soft">{label}</dt>
+                <dd className="font-heading text-[28px] leading-none text-ink sm:text-[32px]">
+                  {value}
+                </dd>
+              </div>
+            ))}
+          </dl>
         </div>
       </section>
     </>

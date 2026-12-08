@@ -16,31 +16,23 @@ export default function PageHero({
   children?: React.ReactNode;
 }) {
   return (
-    <section className="relative border-b border-line">
-      <div className="wrap relative pb-16 pt-8 sm:pb-24 sm:pt-10">
+    <section className="relative">
+      <div className="wrap relative pb-space-8 pt-space-6 sm:pb-space-9 sm:pt-space-7">
         {breadcrumb && <Breadcrumb items={breadcrumb} />}
-        <div className="mt-12 sm:mt-20">
-          <div className="anim-up" style={{ animationDelay: "0ms" }}>
-            <p className="eyebrow text-ink">{eyebrow}</p>
-          </div>
-          <div className="anim-up" style={{ animationDelay: "70ms" }}>
-            <h1 className="mega mt-6 max-w-[15ch] text-balance text-[52px] sm:text-[80px] lg:text-[104px]">
+        <div className="mt-space-7 sm:mt-space-8">
+          <div className="anim-up stack-5" style={{ animationDelay: "0ms" }}>
+            <p className="eyebrow">{eyebrow}</p>
+            <h1 className="mega max-w-[15ch] text-balance text-[48px] sm:text-[72px] lg:text-[88px]">
               {title}
             </h1>
-          </div>
-          {intro && (
-            <div className="anim-up" style={{ animationDelay: "140ms" }}>
-              <p className="mt-8 max-w-[60ch] text-pretty text-[18px] leading-[1.55] text-soft sm:text-[20px]">
+            {intro && (
+              <p className="max-w-[60ch] text-pretty text-[17px] leading-relaxed text-soft sm:text-[18px]">
                 {intro}
               </p>
-            </div>
-          )}
-          {meta && (
-            <div className="anim-up" style={{ animationDelay: "210ms" }}>
-              <p className="mt-6 text-[13px] font-medium text-muted">{meta}</p>
-            </div>
-          )}
-          {children && <div className="anim-up" style={{ animationDelay: "280ms" }}>{children}</div>}
+            )}
+            {meta && <p className="text-[14px] font-medium text-soft">{meta}</p>}
+            {children}
+          </div>
         </div>
       </div>
     </section>
