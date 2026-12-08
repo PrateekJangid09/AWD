@@ -23,7 +23,8 @@ const FEATURED: {
     alt: "Listed on MarketingDB",
     width: 190,
     height: 44,
-    rel: "noopener noreferrer nofollow sponsored",
+    // MarketingDB rejects badges that use rel="nofollow" or "sponsored".
+    rel: "noopener",
   },
   {
     href: "https://tools.launchllama.co?utm_source=badge&utm_medium=referral",
@@ -140,7 +141,7 @@ const FEATURED: {
     rel: "noopener noreferrer",
   },
   {
-    href: "https://thesaasdir.com/product/allwebsites-design?ref=badge",
+    href: "https://thesaasdir.com/product/allwebsitesdesign/",
     src: "https://thesaasdir.com/badge/allwebsites-design.svg",
     alt: "Featured on TheSaaSDir",
     width: 160,
@@ -148,7 +149,7 @@ const FEATURED: {
     rel: "noopener dofollow",
   },
   {
-    href: "https://themicrosaasdir.com/product/allwebsites-design?ref=badge",
+    href: "https://themicrosaasdir.com/product/allwebsitesdesign/",
     src: "https://themicrosaasdir.com/badge/allwebsites-design.svg",
     alt: "Featured on TheMicroSaaSDir",
     width: 160,
@@ -156,7 +157,7 @@ const FEATURED: {
     rel: "noopener dofollow",
   },
   {
-    href: "https://theaitoolsdir.com/product/allwebsites-design?ref=badge",
+    href: "https://theaitoolsdir.com/product/allwebsitesdesign/",
     src: "https://theaitoolsdir.com/badge/allwebsites-design.svg",
     alt: "Featured on TheAIToolsDir",
     width: 160,
@@ -172,7 +173,7 @@ const FEATURED: {
     rel: "noopener dofollow",
   },
   {
-    href: "https://indielineup.com/product/allwebsites-design?ref=badge",
+    href: "https://indielineup.com/product/allwebsitesdesign/",
     src: "https://indielineup.com/badge/allwebsites-design.svg",
     alt: "Featured on IndieLineup",
     width: 160,
@@ -221,7 +222,7 @@ const FEATURED: {
     rel: "noopener noreferrer",
   },
   {
-    href: "https://weliketools.com/tool/allwebsites",
+    href: "https://weliketools.com/tool/allwebsites-design",
     src: "https://weliketools.com/assets/images/badge.png",
     alt: "We Like Tools",
     width: 200,
@@ -311,7 +312,7 @@ const FEATURED: {
     rel: "noopener dofollow",
   },
   {
-    href: "https://productwing.com/product/allwebsites",
+    href: "https://productwing.com/product/allwebsites-design",
     src: "https://productwing.com/assets/images/badge-dark.png",
     alt: "Product Wing",
     width: 200,
@@ -319,7 +320,7 @@ const FEATURED: {
     rel: "noopener",
   },
   {
-    href: "https://startupbenchmarks.com/product/allwebsites",
+    href: "https://startupbenchmarks.com/product/allwebsites-design",
     src: "https://startupbenchmarks.com/assets/images/badge-dark.png",
     alt: "Startup Benchmarks",
     width: 200,
@@ -356,6 +357,58 @@ const FEATURED: {
     alt: "Featured on ListMySaaS",
     width: 125,
     height: 44,
+    rel: "noopener",
+  },
+  {
+    href: "https://launchpadly.co/startup/allwebsitesdesign?ref=badge",
+    src: "https://launchpadly.co/embed/badges/startup/allwebsitesdesign.svg?variant=light",
+    alt: "Launchpadly Startup Directory",
+    width: 220,
+    height: 48,
+    rel: "noopener noreferrer",
+    dataAttributes: {
+      "data-launchpadly-badge": "allwebsitesdesign",
+      "data-launchpadly-badge-variant": "light",
+    },
+  },
+  {
+    href: "https://launchboard.dev",
+    src: "https://launchboard.dev/launchboard-badge.png",
+    alt: "Launched on LaunchBoard - Product Launch Platform",
+    width: 240,
+    height: 60,
+    rel: "noopener",
+  },
+  {
+    href: "https://turbo0.com/item/allwebsitesdesign",
+    src: "https://img.turbo0.com/badge-listed-light.svg",
+    alt: "Listed on Turbo0",
+    width: 200,
+    height: 54,
+    rel: "noopener noreferrer",
+  },
+  {
+    href: "https://shinylaunch.com/product/allwebsites-design",
+    src: "https://shinylaunch.com/assets/images/badge.png",
+    alt: "Listed on ShinyLaunch",
+    width: 200,
+    height: 54,
+    rel: "noopener",
+  },
+  {
+    href: "https://saasgrow.app?ref=allwebsites.design",
+    src: "https://saasgrow.app/api/badge?type=featured&style=light",
+    alt: "AllWebsites.Design on SaaSGrow",
+    width: 240,
+    height: 54,
+    rel: "noopener",
+  },
+  {
+    href: "https://daniellaunches.com",
+    src: "https://daniellaunches.com/badge-light.svg",
+    alt: "Featured on DanielLaunches",
+    width: 220,
+    height: 48,
     rel: "noopener",
   },
 ];
