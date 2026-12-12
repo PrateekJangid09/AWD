@@ -459,6 +459,57 @@ const FEATURED: {
     height: 54,
     rel: "noopener",
   },
+  {
+    href: "https://submitmysaas.com",
+    src: "https://submitmysaas.com/featured-badge.png",
+    alt: "Featured on SubmitMySaas",
+    width: 200,
+    height: 54,
+    rel: "noopener noreferrer",
+  },
+  {
+    href: "https://kittylaunch.com/p/allwebsites-design?utm_source=badge",
+    src: "https://kittylaunch.com/api/public/badges/launch_badge.svg?style=seal&theme=light",
+    alt: "AllWebsites Design, Verified by KittyLaunch",
+    width: 148,
+    height: 54,
+    rel: "noopener",
+    dataAttributes: { "data-kittylaunch-badge": "1" },
+  },
+  {
+    href: "https://launchstreak.dev/design/allwebsites-design",
+    src: "https://launchstreak.dev/badge/launch-streak-badge-light.svg",
+    alt: "Launched on Launch Streak",
+    width: 248,
+    height: 68,
+    rel: "noopener",
+  },
+  {
+    href: "https://starterbest.com",
+    src: "https://starterbest.com/badages-awards.svg",
+    alt: "Featured on Starter Best",
+    width: 200,
+    height: 54,
+    rel: "noopener noreferrer",
+  },
+  {
+    href: "https://launchaf.com/",
+    src: "https://launchaf.com/api/badge/light?v=launchaf-blue-2026-2",
+    alt: "Featured on LaunchAF",
+    width: 200,
+    height: 56,
+    rel: "noopener",
+    dataAttributes: { "data-launchaf-badge": "true" },
+  },
+  {
+    href: "https://www.tinyshelf.co/?ref=allwebsites.design",
+    src: "https://www.tinyshelf.co/badge/tinyshelf-badge-dark-f4d1216a.svg",
+    alt: "Featured on TinyShelf",
+    width: 216,
+    height: 64,
+    rel: "noopener",
+    title: "Featured on TinyShelf",
+  },
 ];
 
 const COLS: { title: string; links: { href: string; label: string }[] }[] = [
@@ -651,6 +702,9 @@ function FeaturedBadgeRow({
       className={`flex shrink-0 items-center gap-3 px-3 sm:gap-4 ${clone ? "badge-marquee-clone" : ""}`}
       aria-hidden={clone || undefined}
     >
+      <li className="shrink-0">
+        <IndieDealsBadge clone={clone} />
+      </li>
       {badges.map((badge) => (
         <li key={`${clone ? "clone-" : ""}${badge.href}`} className="shrink-0">
           <a
@@ -677,5 +731,85 @@ function FeaturedBadgeRow({
         </li>
       ))}
     </ul>
+  );
+}
+
+function IndieDealsBadge({ clone = false }: { clone?: boolean }) {
+  const label = "AllWebsites.Design on Indie.Deals";
+  return (
+    <a
+      href="https://indie.deals/p/3eyy2nackx"
+      target="_blank"
+      rel="noopener"
+      aria-label={clone ? undefined : label}
+      tabIndex={clone ? -1 : undefined}
+      className="indie-deals-badge inline-flex items-center opacity-80 transition-opacity hover:opacity-100"
+    >
+      <svg
+        width={180}
+        height={60}
+        viewBox="0 0 180 60"
+        xmlns="http://www.w3.org/2000/svg"
+        role="img"
+        aria-label={clone ? undefined : label}
+        className="h-5 w-auto sm:h-6"
+      >
+        {!clone && <title>{label}</title>}
+        <defs>
+          <linearGradient id={clone ? "badgeGradientClone" : "badgeGradient"} x1="0%" y1="0%" x2="100%" y2="100%">
+            <stop offset="0%" stopColor="#ffffff" />
+            <stop offset="100%" stopColor="#e6f0fc" />
+          </linearGradient>
+        </defs>
+        <rect width="180" height="60" rx="10" fill={`url(#${clone ? "badgeGradientClone" : "badgeGradient"})`} />
+        <rect
+          x="0.75"
+          y="0.75"
+          width="178.5"
+          height="58.5"
+          rx="9.25"
+          fill="none"
+          stroke="#0070f3"
+          strokeWidth="1.5"
+          strokeOpacity="0.3"
+        />
+        <image
+          href="https://indie.deals/logo_badge.png"
+          x="14.4"
+          y="12"
+          width="36"
+          height="36"
+          preserveAspectRatio="xMidYMid meet"
+        />
+        <text
+          x="120.6"
+          y="22.8"
+          textAnchor="middle"
+          dominantBaseline="middle"
+          fontFamily="system-ui, -apple-system, sans-serif"
+          fontSize="10.8"
+          fontWeight="normal"
+          fill="#4b5563"
+          letterSpacing="0.01em"
+          textLength="106"
+          lengthAdjust="spacingAndGlyphs"
+        >
+          AllWebsites.Design on
+        </text>
+        <text
+          x="120.6"
+          y="39"
+          textAnchor="middle"
+          dominantBaseline="middle"
+          fontFamily="system-ui, -apple-system, sans-serif"
+          fontSize="13.2"
+          fontWeight="bold"
+          fill="#0070f3"
+          letterSpacing="0.01em"
+        >
+          Indie.Deals
+        </text>
+      </svg>
+    </a>
   );
 }
