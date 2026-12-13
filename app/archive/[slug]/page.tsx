@@ -1,24 +1,39 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import Breadcrumb from "@/components/Breadcrumb";
+import { ArrowUpRight, ChevronLeft, ChevronRight } from "lucide-react";
 import SiteCard from "@/components/SiteCard";
-import SitePreview from "@/components/SitePreview";
-import SiteRecord from "@/components/SiteRecord";
-import ExploreMore from "@/components/ExploreMore";
 import JsonLd from "@/components/JsonLd";
-import { SITES, getSite, getCategory } from "@/lib/data";
-import { CANONICAL, getCanonical, screenshotPath } from "@/lib/canonical";
+import Reveal from "@/components/Reveal";
+import PalettePanel, { CopyAllColors } from "@/components/revamp/PalettePanel";
+import ShareButton from "@/components/revamp/ShareButton";
+import SkyBand from "@/components/revamp/SkyBand";
+import SubmitBand from "@/components/revamp/SubmitBand";
+import { SITES, getSite, categoryColor } from "@/lib/data";
+import {
+  CANONICAL,
+  canonicalCards,
+  categorySlug,
+  getCanonical,
+  screenshotPath,
+  thumbnailPath,
+  type CanonicalSite,
+  type PaletteEntry,
+} from "@/lib/canonical";
+import { isFeaturedSlug } from "@/lib/featured";
+import { outboundUrl } from "@/lib/outbound";
 import {
   archiveRecordGraph,
   archiveSampleGraph,
+  displayName,
   pageMeta,
+  studyAnswer,
   studyDescription,
   studyTitle,
 } from "@/lib/seo";
+import type { CardSite } from "@/lib/catalog";
 
 export function generateStaticParams() {
-  // Real canonical records + the remaining sample records.
   return CANONICAL.map((s) => ({ slug: s.identity.slug }));
 }
 
@@ -54,35 +69,409 @@ export async function generateMetadata({
   });
 }
 
-function TechRow({
-  label,
-  value,
-  state,
+function hostLabel(url: string) {
+  try {
+    return new URL(url).host.replace(/^www\./, "");
+  } catch {
+    return url.replace(/^https?:\/\/(www\.)?/, "").replace(/\/$/, "");
+  }
+}
+
+function uniqueHexes(values: (string | null | undefined)[]) {
+  const out: string[] = [];
+  const seen = new Set<string>();
+  for (const raw of values) {
+    if (!raw) continue;
+    const hex = raw.startsWith("#") ? raw.toUpperCase() : `#${raw.toUpperCase()}`;
+    if (!/^#[0-9A-F]{6}$/i.test(hex)) continue;
+    if (seen.has(hex)) continue;
+    seen.add(hex);
+    out.push(hex);
+  }
+  return out;
+}
+
+/** Prefer recorded palette/role hexes; otherwise simple category/placeholder swatches. */
+function paletteFor(site: CanonicalSite): { hex: string; role?: string }[] {
+  if (site.design.palette.length > 0) {
+    return site.design.palette.slice(0, 5).map((p: PaletteEntry) => ({
+      hex: p.hex,
+      role: p.role,
+    }));
+  }
+
+  const fromRoles = uniqueHexes([
+    site.design.primary_color,
+    site.design.secondary_color,
+    site.design.text_color,
+    ...site.design.background_colors,
+    ...site.design.accent_colors,
+  ]).slice(0, 5);
+
+  if (fromRoles.length > 0) {
+    return fromRoles.map((hex, i) => ({
+      hex,
+      role: ["primary", "secondary", "text", "background", "accent"][i],
+    }));
+  }
+
+  const accent = categoryColor(site.classification.category ?? "Other");
+  if (accent.startsWith("#")) {
+    return [
+      { hex: accent, role: "accent" },
+      { hex: "#111318", role: "text" },
+      { hex: "#F4F1EE", role: "background" },
+      { hex: "#FFFFFF", role: "surface" },
+      { hex: "#EC5800", role: "highlight" },
+    ];
+  }
+
+  return [
+    { hex: "#EC5800", role: "accent" },
+    { hex: "#111318", role: "text" },
+    { hex: "#F4F1EE", role: "background" },
+    { hex: "#FFFFFF", role: "surface" },
+    { hex: "#185ADB", role: "link" },
+  ];
+}
+
+function BrowserFrame({
+  domain,
+  src,
+  alt,
 }: {
-  label: string;
-  value?: string;
-  state: "Detected" | "Likely" | "Unknown";
+  domain: string;
+  src: string | null;
+  alt: string;
 }) {
-  const color =
-    state === "Detected"
-      ? "text-orange border-orange"
-      : state === "Likely"
-        ? "text-ink border-ink/40"
-        : "text-muted border-ink/20";
   return (
-    <div className="flex items-center justify-between border-b-2 border-ink/10 py-3 last:border-0">
-      <span className="font-mono text-[11px] uppercase tracking-wider text-muted">
-        {label}
-      </span>
-      <span className="flex items-center gap-2">
-        <span className="text-sm font-medium">{value ?? "—"}</span>
-        <span
-          className={`border px-1.5 py-0.5 font-mono text-[9px] uppercase tracking-wider ${color}`}
-        >
-          {state}
+    <div className="browser">
+      <div className="browser-bar">
+        <span className="dots" aria-hidden>
+          <i />
+          <i />
+          <i />
         </span>
-      </span>
+        <span className="url">{domain}</span>
+      </div>
+      <div className="browser-shot">
+        {src ? (
+          // eslint-disable-next-line @next/next/no-img-element
+          <img src={src} alt={alt} />
+        ) : (
+          <div className="browser-empty">No screenshot has been captured for this record yet.</div>
+        )}
+      </div>
     </div>
+  );
+}
+
+function CanonicalArchivePage({ site }: { site: CanonicalSite }) {
+  const name = displayName(site);
+  const catName = site.classification.category ?? "Other";
+  const catSlug = categorySlug(catName);
+  const visit = outboundUrl(site.identity.url);
+  const shot = screenshotPath(site);
+  const domain = site.identity.domain || hostLabel(site.identity.url);
+  const palette = paletteFor(site);
+  const featured = isFeaturedSlug(site.identity.slug);
+  const tags = Array.from(
+    new Set(
+      [
+        catName,
+        site.classification.subcategory,
+        site.classification.website_type,
+        ...site.design.style_tags.slice(0, 3),
+      ].filter(Boolean) as string[],
+    ),
+  );
+
+  const idx = CANONICAL.findIndex((s) => s.identity.slug === site.identity.slug);
+  const prev = CANONICAL[(idx - 1 + CANONICAL.length) % CANONICAL.length];
+  const next = CANONICAL[(idx + 1) % CANONICAL.length];
+
+  const similar = canonicalCards()
+    .filter((s) => s.categoryName === catName && s.slug !== site.identity.slug)
+    .slice(0, 4);
+
+  const submitPreviews = [site, ...(similar.slice(0, 2).map((c) => getCanonical(c.slug)).filter(Boolean) as CanonicalSite[])]
+    .slice(0, 3)
+    .map((s) => ({
+      slug: s.identity.slug,
+      name: s.identity.name,
+      thumb: thumbnailPath(s) ?? undefined,
+    }));
+
+  const typeLabel =
+    site.classification.website_type ||
+    site.classification.subcategory ||
+    site.design.style_tags[0] ||
+    "Website";
+
+  return (
+    <>
+      <JsonLd data={archiveRecordGraph(site)} />
+      <SkyBand
+        crumbs={[
+          { label: "Home", href: "/" },
+          { label: catName, href: `/c/${catSlug}` },
+          { label: name },
+        ]}
+        title={name}
+        sub={site.seo.description || studyAnswer(site)}
+      >
+        <div className="band-actions">
+          {visit && (
+            <a href={visit} target="_blank" rel="noreferrer" className="btn btn-blue">
+              Visit website <ArrowUpRight size={17} aria-hidden />
+            </a>
+          )}
+          <ShareButton />
+          {featured && <span className="hero-chip">Featured this month</span>}
+        </div>
+      </SkyBand>
+
+      <div className="wrap site-body">
+        <BrowserFrame domain={domain} src={shot} alt={`${name} homepage screenshot`} />
+
+        <aside className="site-side">
+          <Reveal className="panel">
+            <h2>Details</h2>
+            <dl>
+              <div>
+                <dt>Category</dt>
+                <dd>
+                  <Link href={`/c/${catSlug}`}>{catName}</Link>
+                </dd>
+              </div>
+              <div>
+                <dt>Type</dt>
+                <dd>{typeLabel}</dd>
+              </div>
+              <div>
+                <dt>Website</dt>
+                <dd>
+                  {visit ? (
+                    <a href={visit} target="_blank" rel="noreferrer">
+                      {domain}
+                    </a>
+                  ) : (
+                    domain
+                  )}
+                </dd>
+              </div>
+            </dl>
+          </Reveal>
+
+          <PalettePanel palette={palette} />
+
+          {tags.length > 0 && (
+            <Reveal className="panel" delay={120}>
+              <h2>Tags</h2>
+              <div className="tags">
+                {tags.map((t) => (
+                  <span key={t} className="tag">
+                    {t}
+                  </span>
+                ))}
+              </div>
+            </Reveal>
+          )}
+
+          <CopyAllColors palette={palette} />
+        </aside>
+      </div>
+
+      <div className="wrap">
+        <nav className="pager" aria-label="More websites">
+          <Link href={`/archive/${prev.identity.slug}`} className="pager-link" prefetch={false}>
+            <ChevronLeft size={18} aria-hidden />
+            <span>
+              <small>Previous</small>
+              {displayName(prev)}
+            </span>
+          </Link>
+          <Link href={`/archive/${next.identity.slug}`} className="pager-link right" prefetch={false}>
+            <span>
+              <small>Next</small>
+              {displayName(next)}
+            </span>
+            <ChevronRight size={18} aria-hidden />
+          </Link>
+        </nav>
+
+        {similar.length > 0 && (
+          <section className="similar">
+            <div className="sec-head">
+              <h2>More {catName} websites</h2>
+              <Link href={`/c/${catSlug}`} className="text-link">
+                See all <ArrowUpRight size={15} aria-hidden />
+              </Link>
+            </div>
+            <div className="grid">
+              {similar.map((s, i) => (
+                <SiteCard key={s.slug} site={s} index={i} />
+              ))}
+            </div>
+          </section>
+        )}
+      </div>
+
+      <SubmitBand previews={submitPreviews} />
+    </>
+  );
+}
+
+function SampleArchivePage({
+  site,
+}: {
+  site: NonNullable<ReturnType<typeof getSite>>;
+}) {
+  const visit = site.officialUrl;
+  const palette = site.palette.slice(0, 5).map((p) => ({ hex: p.hex, role: p.role }));
+  const similar: CardSite[] = site.similar
+    .map(getSite)
+    .filter(Boolean)
+    .slice(0, 4)
+    .map((s) => ({
+      slug: s!.slug,
+      name: s!.name,
+      domain: s!.domain,
+      categoryName: s!.categoryName,
+      style: s!.style,
+      summary: s!.summary,
+      palette: s!.palette.map((p) => ({ role: p.role, hex: p.hex })),
+    }));
+
+  const filled =
+    similar.length >= 4
+      ? similar
+      : [
+          ...similar,
+          ...SITES.filter((s) => s.slug !== site.slug).map((s) => ({
+            slug: s.slug,
+            name: s.name,
+            domain: s.domain,
+            categoryName: s.categoryName,
+            style: s.style,
+            summary: s.summary,
+            palette: s.palette.map((p) => ({ role: p.role, hex: p.hex })),
+          })),
+        ].slice(0, 4);
+
+  return (
+    <>
+      <JsonLd
+        data={archiveSampleGraph({
+          slug: site.slug,
+          name: site.name,
+          description: `${site.summary} Study the palette, typography, style and technology behind ${site.name}.`,
+          officialUrl: site.officialUrl,
+          categoryName: site.categoryName,
+          categorySlug: site.category,
+        })}
+      />
+      <SkyBand
+        crumbs={[
+          { label: "Home", href: "/" },
+          { label: site.categoryName, href: `/c/${site.category}` },
+          { label: site.name },
+        ]}
+        title={site.name}
+        sub={site.summary}
+      >
+        <div className="band-actions">
+          <a href={visit} target="_blank" rel="noreferrer" className="btn btn-blue">
+            Visit website <ArrowUpRight size={17} aria-hidden />
+          </a>
+          <ShareButton />
+        </div>
+      </SkyBand>
+
+      <div className="wrap site-body">
+        <div className="browser">
+          <div className="browser-bar">
+            <span className="dots" aria-hidden>
+              <i />
+              <i />
+              <i />
+            </span>
+            <span className="url">{site.domain}</span>
+          </div>
+          <div className="browser-shot">
+            <div
+              className="browser-empty"
+              style={{
+                background: `linear-gradient(160deg, ${site.palette[0]?.hex ?? "#eee"}, ${site.palette[1]?.hex ?? "#ccc"})`,
+                color: "#111",
+                minHeight: 360,
+              }}
+            >
+              Sample preview for {site.name}
+            </div>
+          </div>
+        </div>
+
+        <aside className="site-side">
+          <Reveal className="panel">
+            <h2>Details</h2>
+            <dl>
+              <div>
+                <dt>Category</dt>
+                <dd>
+                  <Link href={`/c/${site.category}`}>{site.categoryName}</Link>
+                </dd>
+              </div>
+              <div>
+                <dt>Type</dt>
+                <dd>{site.websiteType}</dd>
+              </div>
+              <div>
+                <dt>Website</dt>
+                <dd>
+                  <a href={visit} target="_blank" rel="noreferrer">
+                    {site.domain}
+                  </a>
+                </dd>
+              </div>
+            </dl>
+          </Reveal>
+          <PalettePanel palette={palette} />
+          {site.tags.length > 0 && (
+            <Reveal className="panel" delay={120}>
+              <h2>Tags</h2>
+              <div className="tags">
+                {site.tags.map((t) => (
+                  <span key={t} className="tag">
+                    {t}
+                  </span>
+                ))}
+              </div>
+            </Reveal>
+          )}
+          <CopyAllColors palette={palette} />
+        </aside>
+      </div>
+
+      <div className="wrap">
+        {filled.length > 0 && (
+          <section className="similar">
+            <div className="sec-head">
+              <h2>More {site.categoryName} websites</h2>
+              <Link href={`/c/${site.category}`} className="text-link">
+                See all <ArrowUpRight size={15} aria-hidden />
+              </Link>
+            </div>
+            <div className="grid">
+              {filled.map((s, i) => (
+                <SiteCard key={s.slug} site={s} index={i} />
+              ))}
+            </div>
+          </section>
+        )}
+      </div>
+      <SubmitBand />
+    </>
   );
 }
 
@@ -93,236 +482,10 @@ export default async function SitePage({
 }) {
   const { slug } = await params;
 
-  // Real canonical record → rich template.
   const canonical = getCanonical(slug);
-  if (canonical) {
-    return (
-      <>
-        <JsonLd data={archiveRecordGraph(canonical)} />
-        <SiteRecord site={canonical} />
-        <ExploreMore except={["/archive"]} />
-      </>
-    );
-  }
+  if (canonical) return <CanonicalArchivePage site={canonical} />;
 
-  // Fallback: sample record → original render.
   const site = getSite(slug);
   if (!site) notFound();
-
-  const cat = getCategory(site.category);
-  const similar = site.similar
-    .map(getSite)
-    .filter(Boolean)
-    .slice(0, 3) as NonNullable<ReturnType<typeof getSite>>[];
-  const filled =
-    similar.length >= 3
-      ? similar
-      : [...similar, ...SITES.filter((s) => s.slug !== site.slug)].slice(0, 3);
-
-  return (
-    <>
-        <JsonLd
-          data={archiveSampleGraph({
-            slug,
-            name: site.name,
-            description: `${site.summary} Study the palette, typography, style and technology behind ${site.name}.`,
-            officialUrl: site.officialUrl,
-            categoryName: site.categoryName,
-            categorySlug: site.category,
-          })}
-        />
-      {/* Hero */}
-      <section className="border-b border-ink bg-paper">
-        <div className="wrap py-10 sm:py-12">
-          <Breadcrumb
-            items={[
-              { href: "/", label: "Home" },
-              { href: `/c/${site.category}`, label: site.categoryName },
-              { label: site.name },
-            ]}
-          />
-
-          <div className="mt-8 grid gap-8 lg:grid-cols-[1.15fr_0.85fr] lg:items-start">
-            {/* Screenshot */}
-            <div className="border border-line shadow-brutal">
-              <SitePreview
-                palette={site.palette}
-                label={`${site.name} — ${site.categoryName} website design screenshot`}
-                className="min-h-[320px]"
-              />
-            </div>
-
-            {/* Meta */}
-            <div>
-              <div className="flex items-center gap-2">
-                <span className="tag bg-chalk">{site.style}</span>
-                <span className="tag bg-chalk">{site.websiteType}</span>
-              </div>
-              <h1 className="mega mt-4 text-6xl sm:text-7xl">{site.name}</h1>
-              <p className="mt-2 font-mono text-sm uppercase tracking-wider text-muted">
-                {site.domain}
-              </p>
-
-              <div className="mt-6 border-l-2 border-orange pl-4">
-                <p className="font-mono text-[11px] uppercase tracking-widest text-muted">
-                  Source summary
-                </p>
-                <p className="mt-2 text-pretty leading-relaxed text-ink/80">
-                  {site.summary}
-                </p>
-              </div>
-
-              <div className="mt-7 flex flex-wrap gap-3">
-                <a
-                  href={site.officialUrl}
-                  target="_blank"
-                  rel="noopener noreferrer nofollow"
-                  className="btn-primary"
-                >
-                  Visit website ↗
-                </a>
-                <a
-                  href={`/c/${site.category}`}
-                  className="btn-ghost"
-                >
-                  More {site.categoryName} →
-                </a>
-              </div>
-
-              <div className="mt-6 flex flex-wrap gap-2">
-                {site.tags.map((t) => (
-                  <span key={t} className="tag bg-paper">
-                    {t}
-                  </span>
-                ))}
-              </div>
-            </div>
-          </div>
-        </div>
-      </section>
-
-      {/* Design system + Technology */}
-      <section className="border-b border-ink bg-bone py-14">
-        <div className="wrap grid gap-6 lg:grid-cols-2">
-          {/* Design */}
-          <div className="card-brutal hover:!translate-x-0 hover:!translate-y-0 p-6">
-            <p className="eyebrow">Design system</p>
-            <h2 className="display mt-3 text-2xl">Palette &amp; type</h2>
-
-            <div className="mt-6 space-y-2">
-              {site.palette.map((p) => (
-                <div
-                  key={p.hex}
-                  className="flex items-center gap-4 border border-ink/15 bg-chalk p-2"
-                >
-                  <span
-                    className="h-10 w-10 shrink-0 border border-ink/15"
-                    style={{ backgroundColor: p.hex }}
-                  />
-                  <div className="flex-1">
-                    <p className="font-mono text-[11px] uppercase tracking-wider text-muted">
-                      {p.role}
-                    </p>
-                    <p className="font-mono text-sm">{p.hex.toUpperCase()}</p>
-                  </div>
-                  {p.coverage && (
-                    <span className="font-mono text-xs text-muted">{p.coverage}</span>
-                  )}
-                </div>
-              ))}
-            </div>
-
-            <div className="mt-6 grid grid-cols-2 gap-3 sm:grid-cols-3">
-              {[
-                ["Display", site.typography.display],
-                ["Body", site.typography.body],
-                ["Mono", site.typography.mono ?? "—"],
-                ["Weights", site.typography.weights],
-                ["Style", site.style],
-              ].map(([k, v]) => (
-                <div key={k} className="border border-ink/15 bg-chalk p-3">
-                  <p className="font-mono text-[10px] uppercase tracking-wider text-muted">
-                    {k}
-                  </p>
-                  <p className="mt-1 text-sm font-medium">{v}</p>
-                </div>
-              ))}
-            </div>
-          </div>
-
-          {/* Technology + provenance */}
-          <div className="flex flex-col gap-6">
-            <div className="card-brutal hover:!translate-x-0 hover:!translate-y-0 p-6">
-              <p className="eyebrow">Technology</p>
-              <h2 className="display mt-3 text-2xl">Detected stack</h2>
-              <div className="mt-5">
-                <TechRow label="Framework" value={site.technology.framework} state={site.technology.framework ? "Detected" : "Unknown"} />
-                <TechRow label="CMS / Builder" value={site.technology.cms} state={site.technology.cms ? "Detected" : "Unknown"} />
-                <TechRow label="Hosting" value={site.technology.hosting} state={site.technology.hosting ? "Likely" : "Unknown"} />
-                <TechRow label="CDN" value={site.technology.cdn} state={site.technology.cdn ? "Likely" : "Unknown"} />
-                <TechRow label="Backend language" state="Unknown" />
-              </div>
-              <p className="mt-4 font-mono text-[10px] leading-relaxed text-muted">
-                Signals from headers, DOM markers and rendered evidence. We never fabricate
-                certainty — unproven fields stay Unknown.
-              </p>
-            </div>
-
-            <div className="rounded-xl border border-line bg-ink p-6 text-paper">
-              <p className="font-mono text-[11px] uppercase tracking-widest text-orange">
-                Editorial status
-              </p>
-              <dl className="mt-4 space-y-3">
-                {[
-                  ["Verification", site.verification],
-                  ["Archive review", site.reviewedAt],
-                  ["Source last checked", site.lastChecked],
-                  ["Category", site.categoryName],
-                  ["Audience", site.audience],
-                ].map(([k, v]) => (
-                  <div key={k} className="flex items-center justify-between border-b border-paper/15 pb-3 last:border-0">
-                    <dt className="font-mono text-[11px] uppercase tracking-wider text-paper/55">
-                      {k}
-                    </dt>
-                    <dd className="text-sm text-paper">{v}</dd>
-                  </div>
-                ))}
-              </dl>
-              <Link
-                href="/contact"
-                className="mt-5 inline-block font-mono text-[11px] uppercase tracking-wider text-orange underline decoration-2 underline-offset-2"
-              >
-                Request a correction →
-              </Link>
-            </div>
-          </div>
-        </div>
-      </section>
-
-      {/* Similar */}
-      <section className="py-14 sm:py-20">
-        <div className="wrap">
-          <div className="flex items-end justify-between">
-            <div>
-              <p className="eyebrow">Similar aesthetics</p>
-              <h2 className="display mt-3 text-3xl sm:text-4xl">
-                References with a related feel.
-              </h2>
-            </div>
-            {cat && (
-              <Link href={`/c/${cat.slug}`} className="btn-ghost self-start sm:self-auto">
-                More {cat.name} →
-              </Link>
-            )}
-          </div>
-          <div className="mt-10 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
-            {filled.map((s, i) => (
-              <SiteCard key={s.slug} site={s} index={i} />
-            ))}
-          </div>
-        </div>
-      </section>
-      <ExploreMore except={["/archive"]} />
-    </>
-  );
+  return <SampleArchivePage site={site} />;
 }

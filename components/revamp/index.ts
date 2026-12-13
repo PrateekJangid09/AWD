@@ -5,3 +5,6 @@ export { default as SkyBand } from "./SkyBand";
 export { default as SubmitBand } from "./SubmitBand";
 export { default as Header } from "./Header";
 export { default as LenisProvider } from "./LenisProvider";
+export { default as ShareButton } from "./ShareButton";
+export { default as PalettePanel } from "./PalettePanel";
+export { default as CategoryBrowser } from "./CategoryBrowser";

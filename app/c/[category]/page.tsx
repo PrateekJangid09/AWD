@@ -1,19 +1,17 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import Breadcrumb from "@/components/Breadcrumb";
-import SiteCard from "@/components/SiteCard";
-import Reveal from "@/components/Reveal";
+import CategoryBrowser from "@/components/revamp/CategoryBrowser";
+import SkyBand from "@/components/revamp/SkyBand";
+import SubmitBand from "@/components/revamp/SubmitBand";
+import JsonLd from "@/components/JsonLd";
 import { CATEGORIES } from "@/lib/data";
 import {
   canonicalCardsInCategory,
   liveCategories,
   resolveCategory,
 } from "@/lib/canonical";
-import ExploreMore from "@/components/ExploreMore";
-import JsonLd from "@/components/JsonLd";
-import { ArrowDown, Note } from "@/components/Doodles";
-import { categoryInsights, categoryIntro, categoryPatterns } from "@/lib/insights";
+import { categoryInsights, categoryIntro } from "@/lib/insights";
 import {
   absUrl,
   collectionPageGraph,
@@ -65,12 +63,14 @@ export default async function CategoryPage({
   const records = canonicalCardsInCategory(cat.slug);
   const insight = categoryInsights(cat.slug);
   const intro = categoryIntro(cat.name, cat.blurb, insight);
-  const patterns = categoryPatterns(cat.name, insight);
+  const chips = liveCategories()
+    .filter((c) => c.count > 0)
+    .map((c) => ({ name: c.name, slug: c.slug, count: c.count }));
 
-  const description = intro;
-  const related = liveCategories()
-    .filter((c) => c.slug !== cat.slug && c.count > 0)
-    .slice(0, 12);
+  const bandPreviews = records
+    .filter((s) => s.thumb)
+    .slice(0, 3)
+    .map((s) => ({ slug: s.slug, name: s.name, thumb: s.thumb }));
 
   return (
     <>
@@ -78,7 +78,7 @@ export default async function CategoryPage({
         data={collectionPageGraph({
           path: `/c/${cat.slug}`,
           name: `${cat.name} website designs`,
-          description,
+          description: intro,
           crumbs: [
             { name: "Home", path: "/" },
             { name: "Categories", path: "/c" },
@@ -91,126 +91,46 @@ export default async function CategoryPage({
           })),
         })}
       />
-      <section className="border-b border-line">
-        <div className="wrap pb-12 pt-8 sm:pb-16">
-          <Breadcrumb
-            items={[
-              { href: "/", label: "Home" },
-              { href: "/c", label: "Categories" },
-              { label: cat.name },
-            ]}
-          />
-          <div className="mt-10 grid gap-8 sm:mt-14 lg:grid-cols-12 lg:items-end">
-            <div className="lg:col-span-8">
-              <p className="eyebrow anim-up text-ink">
-                {cat.count.toLocaleString()} {cat.count === 1 ? "website" : "websites"} · {cat.share} of the archive
-              </p>
-              <h1
-                className="mega anim-up mt-5 max-w-[14ch] text-balance text-[48px] sm:text-[72px] lg:text-[88px]"
-                style={{ animationDelay: "60ms" }}
-              >
-                {cat.name} Website Design Inspiration
-              </h1>
-              <p
-                className="anim-up mt-6 max-w-[64ch] text-pretty text-[17px] leading-[1.55] text-soft"
-                style={{ animationDelay: "120ms" }}
-              >
-                {intro}
-              </p>
-              {cat.descriptors.length > 0 && (
-                <div className="anim-up mt-6 flex flex-wrap gap-2" style={{ animationDelay: "170ms" }}>
-                  {cat.descriptors.map((d) => (
-                    <span key={d} className="tag">
-                      {d}
-                    </span>
-                  ))}
-                </div>
-              )}
+
+      <SkyBand
+        crumbs={[
+          { label: "Home", href: "/" },
+          { label: "Categories", href: "/c" },
+          { label: cat.name },
+        ]}
+        title={<>{cat.name} websites</>}
+        sub={intro}
+      >
+        <span className="hero-chip">
+          {cat.count} {cat.count === 1 ? "website" : "websites"} in this category
+        </span>
+      </SkyBand>
+
+      {records.length > 0 ? (
+        <CategoryBrowser
+          categoryName={cat.name}
+          categorySlug={cat.slug}
+          sites={records}
+          categories={chips}
+        />
+      ) : (
+        <div className="wrap cat-body">
+          <div className="empty">
+            <b>No verified references are published in this category yet.</b>
+            We only show records we have reviewed.
+            <div style={{ marginTop: 20, display: "flex", gap: 10, justifyContent: "center", flexWrap: "wrap" }}>
+              <Link href="/submit" className="btn btn-blue">
+                Submit a {cat.name} site
+              </Link>
+              <Link href="/c" className="btn btn-out">
+                Browse other categories
+              </Link>
             </div>
-            {records.length > 0 && (
-              <div className="relative hidden lg:col-span-4 lg:block">
-                <Note className="absolute -top-10 right-6 text-[28px]">{cat.count} sites</Note>
-                <ArrowDown className="absolute -top-2 right-24 h-14 w-8 rotate-[18deg] text-ink" />
-              </div>
-            )}
           </div>
         </div>
-      </section>
-
-      <section className="py-14 sm:py-20">
-        <div className="wrap">
-          {records.length > 0 ? (
-            <>
-              <div className="flex items-end justify-between gap-4 border-b border-line pb-4">
-                <h2 className="display text-[32px] sm:text-[40px]">Published references</h2>
-                <Link href="/archive" className="link-underline text-[14px] font-semibold text-ink">
-                  Search the whole archive →
-                </Link>
-              </div>
-              <div className="mt-10 grid grid-cols-1 gap-x-6 gap-y-12 min-[480px]:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
-                {records.map((site, i) => (
-                  <Reveal key={site.slug} delay={(i % 4) * 60}>
-                    <SiteCard site={site} priority={i < 4} />
-                  </Reveal>
-                ))}
-              </div>
-            </>
-          ) : (
-            <div className="max-w-xl border-t border-ink pt-8">
-              <p className="text-[18px] leading-relaxed text-ink">
-                No verified references are published in this category yet. We only show
-                records we have reviewed.
-              </p>
-              <div className="mt-8 flex flex-wrap gap-3">
-                <Link href="/submit" className="btn-primary">
-                  Submit a {cat.name} site
-                </Link>
-                <Link href="/c" className="btn-ghost">
-                  Browse other categories
-                </Link>
-              </div>
-            </div>
-          )}
-        </div>
-      </section>
-
-      {records.length > 0 && (
-        <section className="border-t border-line py-14 sm:py-20">
-          <div className="wrap grid gap-8 lg:grid-cols-12">
-            <h2 className="display text-[36px] sm:text-[44px] lg:col-span-4">Common patterns</h2>
-            <div className="lg:col-span-8">
-              <p className="max-w-[68ch] text-pretty text-[16.5px] leading-[1.65] text-soft">{patterns}</p>
-              <p className="mt-6 max-w-[68ch] border-l-2 border-orange pl-4 text-[14px] leading-relaxed text-muted">
-                Categories come from automated classification plus reviewed corrections.
-                Labels can be wrong, and the official site is always the authority. Spot
-                a mistake?{" "}
-                <Link href="/contact" className="link-underline font-semibold text-ink">
-                  Report it
-                </Link>
-                .
-              </p>
-            </div>
-          </div>
-        </section>
       )}
 
-      <section className="border-t border-line py-14">
-        <div className="wrap">
-          <p className="eyebrow text-ink">Other categories</p>
-          <div className="mt-6 flex flex-wrap gap-2">
-            {related.map((c) => (
-              <Link key={c.slug} href={`/c/${c.slug}`} className="chip">
-                {c.name}
-                <span className="text-[12px] tabular-nums text-muted">{c.count}</span>
-              </Link>
-            ))}
-            <Link href="/c" className="chip !border-ink">
-              All categories →
-            </Link>
-          </div>
-        </div>
-      </section>
-      <ExploreMore except={["/c"]} />
+      <SubmitBand previews={bandPreviews} />
     </>
   );
 }

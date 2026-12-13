@@ -27,3 +27,8 @@ export function resolveFeatured(cards: CardSite[]): CardSite[] {
 export function featuredSlugSet(featured: CardSite[]): Set<string> {
   return new Set(featured.map((s) => s.slug));
 }
+
+/** True when the slug is one of the curated homepage featured spots. */
+export function isFeaturedSlug(slug: string) {
+  return (FEATURED_SLUGS as readonly string[]).includes(slug);
+}
