@@ -1,4 +1,5 @@
 import { NextResponse } from "next/server";
+import { clientKey, rateLimit } from "@/lib/rate-limit";
 import { CONTACT_EMAIL } from "@/lib/seo";
 
 export const runtime = "nodejs";
@@ -24,6 +25,14 @@ function looksLikeEmail(value: string) {
 }
 
 export async function POST(request: Request) {
+  const limited = rateLimit(`contact:${clientKey(request)}`);
+  if (!limited.ok) {
+    return NextResponse.json(
+      { error: "Too many messages. Please try again shortly." },
+      { status: 429, headers: { "Retry-After": String(limited.retryAfterSec) } },
+    );
+  }
+
   let body: Payload;
   try {
     body = (await request.json()) as Payload;
