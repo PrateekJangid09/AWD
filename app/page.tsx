@@ -94,13 +94,20 @@ function nextMonthLabel() {
   return monthLabel(d);
 }
 
+function leanCard(c: ReturnType<typeof canonicalCards>[number]) {
+  // Homepage cards never render palette swatches — drop them from the RSC payload.
+  const { palette: _palette, ...rest } = c;
+  return rest;
+}
+
 export default function Home() {
   const all = canonicalCards();
+  const lean = all.map(leanCard);
   const categories = liveCategories().filter((c) => c.count > 0);
-  const featured = resolveFeatured(all);
+  const featured = resolveFeatured(all).map(leanCard);
   const month = monthLabel();
   const nextMonth = nextMonthLabel();
-  const submitPreviews = all
+  const submitPreviews = lean
     .filter((c) => c.thumb)
     .slice(0, 3)
     .map((c) => ({ slug: c.slug, name: c.name, thumb: c.thumb }));
@@ -117,7 +124,7 @@ export default function Home() {
         })}
       />
       <HomeRevamp
-        sites={all}
+        sites={lean}
         featured={featured}
         categories={categories.map((c) => ({ name: c.name, slug: c.slug, count: c.count }))}
         siteCount={all.length}

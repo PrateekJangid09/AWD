@@ -1780,6 +1780,7 @@ html.lenis body {
   flex-wrap: nowrap;
   gap: 6px;
   overflow-x: auto;
+  overscroll-behavior-x: contain;
   scrollbar-width: none;
   padding-bottom: 2px;
   -webkit-mask-image: linear-gradient(90deg, #000 92%, transparent);
@@ -2212,8 +2213,18 @@ html.lenis body {
 .browser-shot {
   max-height: min(78vh, 920px);
   overflow-y: auto;
-  background: var(--ph);
   overscroll-behavior: contain;
+  background: var(--ph);
+  -webkit-overflow-scrolling: touch;
+  scrollbar-width: thin;
+  scrollbar-color: var(--line-strong) transparent;
+}
+.browser-shot::-webkit-scrollbar {
+  width: 8px;
+}
+.browser-shot::-webkit-scrollbar-thumb {
+  background: var(--line-strong);
+  border-radius: 999px;
 }
 .browser-shot img {
   width: 100%;
@@ -2244,10 +2255,8 @@ html.lenis body {
   flex-direction: column;
   gap: 14px;
   padding-top: 12px;
-  max-height: calc(100vh - var(--header-h) - 28px);
-  overflow-y: auto;
-  overscroll-behavior: contain;
   padding-bottom: 8px;
+  /* Scroll with the page — nested overflow + Lenis caused a stuck dual-scrollbar. */
 }
 .panel {
   background: var(--card);

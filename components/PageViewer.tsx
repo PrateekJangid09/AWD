@@ -5,6 +5,7 @@ import { useState } from "react";
 import { AnimatePresence } from "motion/react";
 import * as m from "motion/react-m";
 import { ArrowSquareOut } from "@phosphor-icons/react";
+import NestedScroll from "@/components/revamp/NestedScroll";
 
 export type ViewerPage = {
   label: string;
@@ -72,11 +73,11 @@ export default function PageViewer({ name, domain, pages }: { name: string; doma
             </a>
           )}
         </figcaption>
-        <div
+        <NestedScroll
           id="page-viewer"
           role={pages.length > 1 ? "tabpanel" : undefined}
           aria-labelledby={pages.length > 1 ? `page-tab-${active}` : undefined}
-          className="relative aspect-[4/5] overflow-y-auto bg-matte"
+          className="relative aspect-[4/5] overflow-y-auto overscroll-contain bg-matte [scrollbar-width:thin]"
           tabIndex={0}
           aria-label={`${name} ${page.label} screenshot, scroll to view the full page`}
         >
@@ -108,7 +109,7 @@ export default function PageViewer({ name, domain, pages }: { name: string; doma
               )}
             </m.div>
           </AnimatePresence>
-        </div>
+        </NestedScroll>
       </figure>
     </div>
   );

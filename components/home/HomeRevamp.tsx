@@ -607,7 +607,7 @@ function Archive({
             </div>
           </div>
         </div>
-        <div className="chips" role="toolbar" aria-label="Categories">
+        <div className="chips" role="toolbar" aria-label="Categories" data-lenis-prevent>
           <button
             type="button"
             className="chip"

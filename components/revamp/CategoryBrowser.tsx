@@ -122,7 +122,7 @@ export default function CategoryBrowser({
             </div>
           </div>
         </div>
-        <div className="chips" role="navigation" aria-label="Other categories">
+        <div className="chips" role="navigation" aria-label="Other categories" data-lenis-prevent>
           {categories.map((c) => {
             const active = c.slug === categorySlug;
             return (

@@ -6,6 +6,7 @@ import SiteCard from "@/components/SiteCard";
 import JsonLd from "@/components/JsonLd";
 import PageViewer, { type ViewerPage } from "@/components/PageViewer";
 import Reveal from "@/components/Reveal";
+import BrowserFrame from "@/components/revamp/BrowserFrame";
 import PalettePanel, { CopyAllColors } from "@/components/revamp/PalettePanel";
 import ShareButton from "@/components/revamp/ShareButton";
 import SkyBand from "@/components/revamp/SkyBand";
@@ -157,37 +158,6 @@ function paletteFor(site: CanonicalSite): { hex: string; role?: string }[] {
     { hex: "#FFFFFF", role: "surface" },
     { hex: "#185ADB", role: "link" },
   ];
-}
-
-function BrowserFrame({
-  domain,
-  src,
-  alt,
-}: {
-  domain: string;
-  src: string | null;
-  alt: string;
-}) {
-  return (
-    <div className="browser">
-      <div className="browser-bar">
-        <span className="dots" aria-hidden>
-          <i />
-          <i />
-          <i />
-        </span>
-        <span className="url">{domain}</span>
-      </div>
-      <div className="browser-shot">
-        {src ? (
-          // eslint-disable-next-line @next/next/no-img-element
-          <img src={src} alt={alt} />
-        ) : (
-          <div className="browser-empty">No screenshot has been captured for this record yet.</div>
-        )}
-      </div>
-    </div>
-  );
 }
 
 function buildViewerPages(site: CanonicalSite): ViewerPage[] {
