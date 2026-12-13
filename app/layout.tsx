@@ -1,12 +1,13 @@
 import type { Metadata } from "next";
-import { Archivo, Sora } from "next/font/google";
 import "./globals.css";
-import Nav from "@/components/Nav";
+import "./revamp.css";
+import Header from "@/components/revamp/Header";
 import Footer from "@/components/Footer";
 import CookieBanner from "@/components/CookieBanner";
 import ConsentScripts from "@/components/ConsentScripts";
 import JsonLd from "@/components/JsonLd";
 import MotionProvider from "@/components/motion/MotionProvider";
+import LenisProvider from "@/components/revamp/LenisProvider";
 import { liveCategories } from "@/lib/canonical";
 import {
   DEFAULT_DESCRIPTION,
@@ -16,19 +17,6 @@ import {
   SITE_URL,
   globalGraph,
 } from "@/lib/seo";
-
-const heading = Sora({
-  subsets: ["latin"],
-  weight: ["500", "600", "700"],
-  variable: "--font-heading",
-  display: "swap",
-});
-const body = Archivo({
-  subsets: ["latin"],
-  weight: ["400", "500", "600", "700"],
-  variable: "--font-body",
-  display: "swap",
-});
 
 export const metadata: Metadata = {
   metadataBase: new URL(SITE_URL),
@@ -69,15 +57,17 @@ export default function RootLayout({
 }) {
   const navCategories = liveCategories().filter((category) => category.count > 0);
   return (
-    <html
-      lang="en"
-      className={`${heading.variable} ${body.variable}`}
-      suppressHydrationWarning
-    >
+    <html lang="en" suppressHydrationWarning>
       <head>
+        <link rel="preconnect" href="https://fonts.googleapis.com" />
+        <link rel="preconnect" href="https://fonts.gstatic.com" crossOrigin="anonymous" />
+        <link
+          href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap"
+          rel="stylesheet"
+        />
         <script dangerouslySetInnerHTML={{ __html: THEME_SCRIPT }} />
-        <meta name="theme-color" content="#F7F3EC" media="(prefers-color-scheme: light)" />
-        <meta name="theme-color" content="#111210" media="(prefers-color-scheme: dark)" />
+        <meta name="theme-color" content="#FFF7F4" media="(prefers-color-scheme: light)" />
+        <meta name="theme-color" content="#0F0C0B" media="(prefers-color-scheme: dark)" />
         <noscript>
           <style>{`[data-reveal]{opacity:1!important;transform:none!important}`}</style>
         </noscript>
@@ -87,17 +77,19 @@ export default function RootLayout({
         <ConsentScripts />
         <a
           href="#main"
-          className="sr-only focus:not-sr-only focus:absolute focus:left-4 focus:top-4 focus:z-[100] focus:rounded-[6px] focus:bg-ink focus:px-4 focus:py-2 focus:text-sm focus:font-semibold focus:text-paper"
+          className="sr-only focus:not-sr-only focus:absolute focus:left-4 focus:top-4 focus:z-[100] focus:rounded-[12px] focus:bg-ink focus:px-4 focus:py-2 focus:text-sm focus:font-semibold focus:text-paper"
         >
           Skip to content
         </a>
         <MotionProvider>
-          <Nav categories={navCategories} />
-          <main id="main" className="relative">
-            {children}
-          </main>
-          <Footer />
-          <CookieBanner />
+          <LenisProvider>
+            <Header categories={navCategories} />
+            <main id="main" className="relative">
+              {children}
+            </main>
+            <Footer />
+            <CookieBanner />
+          </LenisProvider>
         </MotionProvider>
       </body>
     </html>
