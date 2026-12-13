@@ -4,6 +4,7 @@ import { notFound } from "next/navigation";
 import { ArrowUpRight, ChevronLeft, ChevronRight } from "lucide-react";
 import SiteCard from "@/components/SiteCard";
 import JsonLd from "@/components/JsonLd";
+import PageViewer, { type ViewerPage } from "@/components/PageViewer";
 import Reveal from "@/components/Reveal";
 import PalettePanel, { CopyAllColors } from "@/components/revamp/PalettePanel";
 import ShareButton from "@/components/revamp/ShareButton";
@@ -12,9 +13,12 @@ import SubmitBand from "@/components/revamp/SubmitBand";
 import { SITES, getSite, categoryColor } from "@/lib/data";
 import {
   CANONICAL,
+  assetBase,
   canonicalCards,
   categorySlug,
   getCanonical,
+  imageSize,
+  recordDates,
   screenshotPath,
   thumbnailPath,
   type CanonicalSite,
@@ -32,6 +36,26 @@ import {
   studyTitle,
 } from "@/lib/seo";
 import type { CardSite } from "@/lib/catalog";
+
+function isRecordedValue(value?: string | null) {
+  if (!value) return false;
+  const trimmed = value.trim();
+  if (!trimmed) return false;
+  return !/^(not\s*found|n\/?a|none|unknown|null|-)$/i.test(trimmed);
+}
+
+function isRecordedEmail(value?: string | null) {
+  return isRecordedValue(value) && Boolean(value?.includes("@"));
+}
+
+function formatDay(iso: string) {
+  return new Date(`${iso}T00:00:00Z`).toLocaleDateString("en-GB", {
+    day: "2-digit",
+    month: "short",
+    year: "numeric",
+    timeZone: "UTC",
+  });
+}
 
 export function generateStaticParams() {
   return CANONICAL.map((s) => ({ slug: s.identity.slug }));
@@ -94,7 +118,7 @@ function uniqueHexes(values: (string | null | undefined)[]) {
 /** Prefer recorded palette/role hexes; otherwise simple category/placeholder swatches. */
 function paletteFor(site: CanonicalSite): { hex: string; role?: string }[] {
   if (site.design.palette.length > 0) {
-    return site.design.palette.slice(0, 5).map((p: PaletteEntry) => ({
+    return site.design.palette.slice(0, 12).map((p: PaletteEntry) => ({
       hex: p.hex,
       role: p.role,
     }));
@@ -106,7 +130,7 @@ function paletteFor(site: CanonicalSite): { hex: string; role?: string }[] {
     site.design.text_color,
     ...site.design.background_colors,
     ...site.design.accent_colors,
-  ]).slice(0, 5);
+  ]).slice(0, 8);
 
   if (fromRoles.length > 0) {
     return fromRoles.map((hex, i) => ({
@@ -166,35 +190,111 @@ function BrowserFrame({
   );
 }
 
-function CanonicalArchivePage({ site }: { site: CanonicalSite }) {
-  const name = displayName(site);
-  const catName = site.classification.category ?? "Other";
-  const catSlug = categorySlug(catName);
+function buildViewerPages(site: CanonicalSite): ViewerPage[] {
+  const base = assetBase(site);
+  const homepage = screenshotPath(site);
+  const homepageFile = homepage?.split("/").pop();
   const visit = outboundUrl(site.identity.url);
+  const pages: ViewerPage[] = [];
+
+  if (homepage) {
+    const size = imageSize(homepage);
+    pages.push({
+      label: "Homepage",
+      src: homepage,
+      width: size?.width,
+      height: size?.height,
+      href: visit ?? undefined,
+    });
+  }
+
+  const PAGE_ORDER = ["Pricing", "About", "Blog", "Jobs/Careers", "Contact"];
+  const ordered = [...site.screenshots.pages].sort(
+    (a, b) => (PAGE_ORDER.indexOf(a.label) + 99) % 99 - (PAGE_ORDER.indexOf(b.label) + 99) % 99,
+  );
+
+  for (const p of ordered) {
+    if (p.file === "homepage.png" || p.file === homepageFile) continue;
+    const src = `${base}/${p.file}`;
+    const size = imageSize(src);
+    if (!size) continue;
+    const key = p.label.toLowerCase().split(/[\/\s]/)[0];
+    const raw = site.pages[key] ?? site.pages[p.label.toLowerCase()] ?? undefined;
+    pages.push({
+      label: p.label === "Jobs/Careers" ? "Careers" : p.label,
+      src,
+      width: size.width,
+      height: size.height,
+      href: outboundUrl(isRecordedValue(raw) ? raw : undefined) ?? undefined,
+    });
+  }
+
+  return pages;
+}
+
+function CanonicalArchivePage({ site }: { site: CanonicalSite }) {
+  const { identity, classification, design, technology, contact, social, seo, pages, extraction } =
+    site;
+  const name = displayName(site);
+  const catName = classification.category ?? "Other";
+  const catSlug = categorySlug(catName);
+  const visit = outboundUrl(identity.url);
   const shot = screenshotPath(site);
-  const domain = site.identity.domain || hostLabel(site.identity.url);
+  const domain = identity.domain || hostLabel(identity.url);
   const palette = paletteFor(site);
-  const featured = isFeaturedSlug(site.identity.slug);
+  const featured = isFeaturedSlug(identity.slug);
+  const dates = recordDates(site);
+  const viewerPages = buildViewerPages(site);
+
   const tags = Array.from(
     new Set(
       [
         catName,
-        site.classification.subcategory,
-        site.classification.website_type,
-        ...site.design.style_tags.slice(0, 3),
+        classification.subcategory,
+        classification.website_type,
+        ...design.style_tags,
       ].filter(Boolean) as string[],
     ),
   );
 
-  const idx = CANONICAL.findIndex((s) => s.identity.slug === site.identity.slug);
+  const techChips = Array.from(
+    new Set(
+      [
+        ...technology.framework,
+        ...technology.builder_cms,
+        technology.language ?? "",
+        ...technology.web_server,
+        ...technology.hosting,
+        ...technology.cdn,
+        ...technology.frontend,
+        ...technology.ecommerce,
+        ...technology.storage,
+      ].filter(Boolean) as string[],
+    ),
+  );
+
+  const pageLinks = Object.entries(pages)
+    .filter(([, url]) => isRecordedValue(url))
+    .map(([label, url]) => ({
+      label: label.replace(/_/g, " "),
+      href: outboundUrl(url) ?? url!,
+    }));
+
+  const idx = CANONICAL.findIndex((s) => s.identity.slug === identity.slug);
   const prev = CANONICAL[(idx - 1 + CANONICAL.length) % CANONICAL.length];
   const next = CANONICAL[(idx + 1) % CANONICAL.length];
 
   const similar = canonicalCards()
-    .filter((s) => s.categoryName === catName && s.slug !== site.identity.slug)
+    .filter((s) => s.categoryName === catName && s.slug !== identity.slug)
     .slice(0, 4);
 
-  const submitPreviews = [site, ...(similar.slice(0, 2).map((c) => getCanonical(c.slug)).filter(Boolean) as CanonicalSite[])]
+  const submitPreviews = [
+    site,
+    ...(similar
+      .slice(0, 2)
+      .map((c) => getCanonical(c.slug))
+      .filter(Boolean) as CanonicalSite[]),
+  ]
     .slice(0, 3)
     .map((s) => ({
       slug: s.identity.slug,
@@ -203,9 +303,9 @@ function CanonicalArchivePage({ site }: { site: CanonicalSite }) {
     }));
 
   const typeLabel =
-    site.classification.website_type ||
-    site.classification.subcategory ||
-    site.design.style_tags[0] ||
+    classification.website_type ||
+    classification.subcategory ||
+    design.style_tags[0] ||
     "Website";
 
   return (
@@ -218,7 +318,7 @@ function CanonicalArchivePage({ site }: { site: CanonicalSite }) {
           { label: name },
         ]}
         title={name}
-        sub={site.seo.description || studyAnswer(site)}
+        sub={seo.description || studyAnswer(site)}
       >
         <div className="band-actions">
           {visit && (
@@ -226,13 +326,24 @@ function CanonicalArchivePage({ site }: { site: CanonicalSite }) {
               Visit website <ArrowUpRight size={17} aria-hidden />
             </a>
           )}
-          <ShareButton />
+          <ShareButton className="btn btn-primary" />
           {featured && <span className="hero-chip">Featured this month</span>}
         </div>
       </SkyBand>
 
       <div className="wrap site-body">
-        <BrowserFrame domain={domain} src={shot} alt={`${name} homepage screenshot`} />
+        <div className="site-media">
+          {viewerPages.length > 0 ? (
+            <div className="site-viewer">
+              <PageViewer name={name} domain={domain} pages={viewerPages} />
+              <p className="site-viewer-note">
+                Full-page captures. Scroll inside the frame to see the whole page.
+              </p>
+            </div>
+          ) : (
+            <BrowserFrame domain={domain} src={shot} alt={`${name} homepage screenshot`} />
+          )}
+        </div>
 
         <aside className="site-side">
           <Reveal className="panel">
@@ -244,10 +355,28 @@ function CanonicalArchivePage({ site }: { site: CanonicalSite }) {
                   <Link href={`/c/${catSlug}`}>{catName}</Link>
                 </dd>
               </div>
+              {classification.subcategory && (
+                <div>
+                  <dt>Subcategory</dt>
+                  <dd>{classification.subcategory}</dd>
+                </div>
+              )}
               <div>
                 <dt>Type</dt>
                 <dd>{typeLabel}</dd>
               </div>
+              {classification.audience.length > 0 && (
+                <div>
+                  <dt>Audience</dt>
+                  <dd>{classification.audience.join(", ")}</dd>
+                </div>
+              )}
+              {design.style_tags.length > 0 && (
+                <div>
+                  <dt>Style</dt>
+                  <dd>{design.style_tags.join(", ")}</dd>
+                </div>
+              )}
               <div>
                 <dt>Website</dt>
                 <dd>
@@ -263,10 +392,44 @@ function CanonicalArchivePage({ site }: { site: CanonicalSite }) {
             </dl>
           </Reveal>
 
+          {design.fonts.length > 0 && (
+            <Reveal className="panel" delay={40}>
+              <h2>Typography</h2>
+              <ul className="font-list">
+                {design.fonts.map((f) => (
+                  <li key={`${f.name}-${f.role}`}>
+                    <strong>{f.name}</strong>
+                    <span>
+                      {f.role}
+                      {f.weights.length > 0 ? ` · ${f.weights.join("/")}` : ""}
+                      {f.sizes.length > 0 ? ` · ${f.sizes.join("/")}px` : ""}
+                    </span>
+                  </li>
+                ))}
+              </ul>
+            </Reveal>
+          )}
+
+          {(technology.summary || techChips.length > 0) && (
+            <Reveal className="panel" delay={60}>
+              <h2>Technology</h2>
+              {technology.summary && <p className="panel-lead">{technology.summary}</p>}
+              {techChips.length > 0 && (
+                <div className="tags tech-tags">
+                  {techChips.map((t) => (
+                    <span key={t} className="tag">
+                      {t}
+                    </span>
+                  ))}
+                </div>
+              )}
+            </Reveal>
+          )}
+
           <PalettePanel palette={palette} />
 
           {tags.length > 0 && (
-            <Reveal className="panel" delay={120}>
+            <Reveal className="panel" delay={100}>
               <h2>Tags</h2>
               <div className="tags">
                 {tags.map((t) => (
@@ -278,7 +441,81 @@ function CanonicalArchivePage({ site }: { site: CanonicalSite }) {
             </Reveal>
           )}
 
+          {pageLinks.length > 0 && (
+            <Reveal className="panel" delay={120}>
+              <h2>Pages found</h2>
+              <ul className="page-links">
+                {pageLinks.map((p) => (
+                  <li key={p.label}>
+                    <span>{p.label}</span>
+                    <a href={p.href} target="_blank" rel="noreferrer">
+                      Open <ArrowUpRight size={14} aria-hidden />
+                    </a>
+                  </li>
+                ))}
+              </ul>
+            </Reveal>
+          )}
+
+          {(isRecordedEmail(contact.email) ||
+            isRecordedValue(contact.address) ||
+            social.linkedin ||
+            social.x) && (
+            <Reveal className="panel" delay={140}>
+              <h2>Contact</h2>
+              <dl>
+                {isRecordedEmail(contact.email) && (
+                  <div>
+                    <dt>Email</dt>
+                    <dd>
+                      <a href={`mailto:${contact.email}`}>{contact.email}</a>
+                      {contact.on_official_domain ? (
+                        <span className="panel-hint"> on official domain</span>
+                      ) : null}
+                    </dd>
+                  </div>
+                )}
+                {isRecordedValue(contact.address) && (
+                  <div>
+                    <dt>Address</dt>
+                    <dd>{contact.address}</dd>
+                  </div>
+                )}
+                {(social.linkedin || social.x) && (
+                  <div>
+                    <dt>Social</dt>
+                    <dd className="social-links">
+                      {social.linkedin ? (
+                        <a href={social.linkedin} target="_blank" rel="noreferrer">
+                          LinkedIn
+                        </a>
+                      ) : null}
+                      {social.x ? (
+                        <a href={social.x} target="_blank" rel="noreferrer">
+                          X
+                        </a>
+                      ) : null}
+                    </dd>
+                  </div>
+                )}
+              </dl>
+            </Reveal>
+          )}
+
           <CopyAllColors palette={palette} />
+
+          <p className="record-meta">
+            <span>
+              {dates.exact
+                ? `Last checked ${formatDay(dates.modified)}`
+                : `Last reviewed in the ${formatDay(dates.modified)} archive revision`}
+            </span>
+            {" · "}
+            Record {site.site_id}
+            {extraction.completeness != null ? ` · ${extraction.completeness}% complete` : ""}
+            {" · "}
+            <Link href="/editorial-guidelines">Editorial guidelines</Link>
+          </p>
         </aside>
       </div>
 

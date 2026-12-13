@@ -49,7 +49,6 @@ import { FEATURED_SPOTS } from "@/lib/featured";
 const EASE = [0.22, 1, 0.36, 1] as const;
 const RAIL_EASE = [0.16, 1, 0.3, 1] as const;
 const AUTOPLAY_MS = 3200;
-const POPULAR = ["SaaS", "AI", "Fintech", "Agency"] as const;
 
 export type HomeCategory = { name: string; slug: string; count: number };
 export type HomeToolSlide = {
@@ -226,17 +225,14 @@ function Hero({
           </button>
         </m.form>
         <m.div
-          className="hero-tags"
-          initial={reduce ? false : { opacity: 0 }}
-          animate={{ opacity: 1 }}
-          transition={{ delay: 0.85 }}
+          className="hero-ctas"
+          initial={reduce ? false : { opacity: 0, y: 8 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ delay: 0.85, duration: 0.55, ease: EASE }}
         >
-          <span>Popular:</span>
-          {POPULAR.map((t) => (
-            <button key={t} type="button" onClick={() => onSearch(t)}>
-              {t}
-            </button>
-          ))}
+          <a href="#featured">Featured This Month</a>
+          <Link href="/resources">Design Library</Link>
+          <Link href="/archive">Website Templates</Link>
         </m.div>
       </m.div>
     </section>
