@@ -155,7 +155,15 @@ html.lenis body {
   gap: 10px;
   align-items: center;
 }
-.btn {
+/* Base + variants are self-contained so non-SPEC pages using
+   `btn-primary` / `btn-ghost` / `btn-dark` alone still get layout. */
+.btn,
+.btn-primary,
+.btn-ghost,
+.btn-dark,
+.btn-ink,
+.btn-blue,
+.btn-out {
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -172,29 +180,38 @@ html.lenis body {
   transition: transform 0.15s ease, background-color 0.15s ease, border-color 0.15s ease,
     color 0.15s ease;
 }
-.btn:active {
+.btn:active,
+.btn-primary:active,
+.btn-ghost:active,
+.btn-dark:active,
+.btn-ink:active,
+.btn-blue:active,
+.btn-out:active {
   transform: scale(0.97);
 }
+/* Token borders for paper surfaces; sky header overrides below. */
 .btn-ghost {
-  border: 1.5px solid rgba(255, 255, 255, 0.75);
+  border: 1.5px solid var(--line-strong);
   background: transparent;
   color: inherit;
 }
 .btn-ghost:hover {
-  background: rgba(255, 255, 255, 0.14);
-}
-.hdr.solid .btn-ghost {
-  border-color: var(--line-strong);
-}
-.hdr.solid .btn-ghost:hover {
   background: var(--hover);
 }
-.btn-ink {
+.hdr:not(.solid) .btn-ghost {
+  border-color: rgba(255, 255, 255, 0.75);
+}
+.hdr:not(.solid) .btn-ghost:hover {
+  background: rgba(255, 255, 255, 0.14);
+}
+.btn-ink,
+.btn-dark {
   background: var(--color-ink);
   color: var(--color-ink-on);
   border: 0;
 }
-.btn-ink:hover {
+.btn-ink:hover,
+.btn-dark:hover {
   background: #2a2626;
 }
 .btn-blue {
@@ -1825,15 +1842,24 @@ html.lenis body {
   }
   .a-tools {
     width: 100%;
-    flex-wrap: nowrap;
+    max-width: 100%;
+    min-width: 0;
+    flex-wrap: wrap;
   }
   .a-search {
-    flex: 1;
+    flex: 1 1 12rem;
+    min-width: 0;
     width: auto;
     height: 44px;
   }
+  .sort {
+    flex: 0 1 auto;
+    max-width: 100%;
+    min-width: 0;
+  }
   .sort select {
     height: 44px;
+    max-width: 100%;
   }
   .chip {
     height: 40px;
