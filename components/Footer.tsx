@@ -135,117 +135,40 @@ export default function Footer() {
           </button>
         </div>
 
-        <div className="foot-badges">
+        <div className="foot-badges foot-badges--slideshow">
           <p>Listed on</p>
-          <ul className="foot-badge-row">
-            <li>
-              <IndieDealsBadge />
-            </li>
-            {FEATURED.map((badge) => (
-              <li key={badge.href}>
-                <a
-                  href={badge.href}
-                  target="_blank"
-                  rel={badge.rel}
-                  title={badge.title}
-                  {...badge.dataAttributes}
-                >
-                  {/* External launch badges: served by each directory, not our optimizer. */}
-                  {/* eslint-disable-next-line @next/next/no-img-element */}
-                  <img
-                    src={badge.src}
-                    alt={badge.alt}
-                    width={badge.width}
-                    height={badge.height}
-                    loading="lazy"
-                    decoding="async"
-                  />
-                </a>
-              </li>
-            ))}
-          </ul>
+          <div className="foot-badge-slideshow" aria-label="Featured directory badges">
+            <ul className="foot-badge-track">
+              {[0, 1].map((copy) =>
+                FEATURED.map((badge) => (
+                  <li key={`${copy}-${badge.href}`} aria-hidden={copy === 1 || undefined}>
+                    <a
+                      href={badge.href}
+                      target="_blank"
+                      rel={badge.rel}
+                      title={badge.title}
+                      tabIndex={copy === 1 ? -1 : undefined}
+                      {...badge.dataAttributes}
+                    >
+                      {/* External launch badges: served by each directory, not our optimizer. */}
+                      {/* eslint-disable-next-line @next/next/no-img-element */}
+                      <img
+                        src={badge.src}
+                        alt={copy === 0 ? badge.alt : ""}
+                        width={badge.width}
+                        height={badge.height}
+                        loading="lazy"
+                        decoding="async"
+                      />
+                    </a>
+                  </li>
+                )),
+              )}
+            </ul>
+          </div>
           <Script src="https://nexoralaunch.com/badge/allwebsitesdesign.js" strategy="lazyOnload" />
         </div>
       </div>
     </footer>
-  );
-}
-
-function IndieDealsBadge() {
-  const label = "AllWebsites.Design on Indie.Deals";
-  return (
-    <a
-      href="https://indie.deals/p/3eyy2nackx"
-      target="_blank"
-      rel="noopener"
-      aria-label={label}
-      className="indie-deals-badge inline-flex items-center"
-    >
-      <svg
-        width={180}
-        height={60}
-        viewBox="0 0 180 60"
-        xmlns="http://www.w3.org/2000/svg"
-        role="img"
-        aria-label={label}
-        className="h-6 w-auto"
-      >
-        <title>{label}</title>
-        <defs>
-          <linearGradient id="badgeGradient" x1="0%" y1="0%" x2="100%" y2="100%">
-            <stop offset="0%" stopColor="#ffffff" />
-            <stop offset="100%" stopColor="#e6f0fc" />
-          </linearGradient>
-        </defs>
-        <rect width="180" height="60" rx="10" fill="url(#badgeGradient)" />
-        <rect
-          x="0.75"
-          y="0.75"
-          width="178.5"
-          height="58.5"
-          rx="9.25"
-          fill="none"
-          stroke="#0070f3"
-          strokeWidth="1.5"
-          strokeOpacity="0.3"
-        />
-        <image
-          href="https://indie.deals/logo_badge.png"
-          x="14.4"
-          y="12"
-          width="36"
-          height="36"
-          preserveAspectRatio="xMidYMid meet"
-        />
-        <text
-          x="120.6"
-          y="22.8"
-          textAnchor="middle"
-          dominantBaseline="middle"
-          fontFamily="system-ui, -apple-system, sans-serif"
-          fontSize="10.8"
-          fontWeight="normal"
-          fill="#4b5563"
-          letterSpacing="0.01em"
-          textLength="106"
-          lengthAdjust="spacingAndGlyphs"
-        >
-          AllWebsites.Design on
-        </text>
-        <text
-          x="120.6"
-          y="39"
-          textAnchor="middle"
-          dominantBaseline="middle"
-          fontFamily="system-ui, -apple-system, sans-serif"
-          fontSize="13.2"
-          fontWeight="bold"
-          fill="#0070f3"
-          letterSpacing="0.01em"
-        >
-          Indie.Deals
-        </text>
-      </svg>
-    </a>
   );
 }

@@ -2064,27 +2064,79 @@ html.lenis body {
   color: rgba(255, 255, 255, 0.55);
   max-width: none;
 }
-.foot-badge-row {
+.foot-badges--slideshow {
+  background: #0a0a0a;
+  border: 1px solid rgba(255, 255, 255, 0.18);
+  border-radius: 12px;
+  padding: 16px 0 14px;
+  margin-top: 28px;
+}
+.foot-badges--slideshow > p {
+  margin: 0 18px 12px;
+  color: #f5f5f5;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  font-size: 11px;
+}
+.foot-badge-slideshow {
+  overflow: hidden;
+  mask-image: linear-gradient(
+    90deg,
+    transparent,
+    #000 8%,
+    #000 92%,
+    transparent
+  );
+  -webkit-mask-image: linear-gradient(
+    90deg,
+    transparent,
+    #000 8%,
+    #000 92%,
+    transparent
+  );
+}
+.foot-badge-track {
   display: flex;
-  flex-wrap: wrap;
+  flex-wrap: nowrap;
   align-items: center;
-  gap: 12px 14px;
+  gap: 18px;
   list-style: none;
   margin: 0;
-  padding: 0;
+  padding: 0 18px;
+  width: max-content;
+  animation: foot-badge-scroll 80s linear infinite;
 }
-.foot-badge-row a {
+.foot-badge-slideshow:hover .foot-badge-track {
+  animation-play-state: paused;
+}
+.foot-badge-track a {
   display: inline-flex;
-  opacity: 0.8;
-  transition: opacity 0.15s ease;
+  align-items: center;
+  padding: 6px 10px;
+  background: #111;
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  border-radius: 8px;
+  opacity: 0.85;
+  transition: opacity 0.15s ease, border-color 0.15s ease;
 }
-.foot-badge-row a:hover {
+.foot-badge-track a:hover {
   opacity: 1;
+  border-color: rgba(255, 255, 255, 0.35);
 }
-.foot-badge-row img {
-  height: 24px;
+.foot-badge-track img {
+  height: 28px;
   width: auto;
+  max-width: 220px;
   display: block;
+  filter: grayscale(1) contrast(1.05) brightness(1.05);
+}
+@keyframes foot-badge-scroll {
+  from {
+    transform: translateX(0);
+  }
+  to {
+    transform: translateX(-50%);
+  }
 }
 
 @media (max-width: 760px) {
@@ -2104,45 +2156,17 @@ html.lenis body {
   }
 }
 
-.indie-deals-badge {
-  position: relative;
-  overflow: hidden;
-  display: inline-block;
-}
-.indie-deals-badge::after {
-  content: "";
-  position: absolute;
-  top: 0;
-  left: 0;
-  width: 100%;
-  height: 100%;
-  background: linear-gradient(
-    45deg,
-    rgba(255, 255, 255, 0) 0%,
-    rgba(255, 255, 255, 0) 40%,
-    rgba(255, 255, 255, 0.9) 50%,
-    rgba(255, 255, 255, 0) 60%,
-    rgba(255, 255, 255, 0) 100%
-  );
-  transform: translateX(-100%) rotate(45deg);
-  pointer-events: none;
-}
-.indie-deals-badge:hover::after {
-  animation: indie-deals-shine 1s ease-out;
-}
-@keyframes indie-deals-shine {
-  0% {
-    transform: translateX(-100%) rotate(45deg);
-  }
-  50% {
-    transform: translateX(0%) rotate(45deg);
-  }
-  100% {
-    transform: translateX(100%) rotate(45deg);
-  }
-}
-
 @media (prefers-reduced-motion: reduce) {
+  .foot-badge-track {
+    animation: none;
+    flex-wrap: wrap;
+    width: auto;
+    max-width: 100%;
+    justify-content: center;
+  }
+  .foot-badge-track li[aria-hidden="true"] {
+    display: none;
+  }
   .loop-a,
   .loop-b,
   .loop-c,

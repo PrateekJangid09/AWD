@@ -1,4 +1,4 @@
-/** Launch directory badges shown in the footer (static row). */
+/** Launch directory badges shown in the footer slideshow. */
 export const FEATURED: {
   href: string;
   src: string;
@@ -74,14 +74,6 @@ export const FEATURED: {
     width: 120,
     height: 30,
     rel: "noopener",
-  },
-  {
-    href: "https://tinyhunt.dev/projects/allwebsites-design?utm_source=badge",
-    src: "https://r2.direasy-multi-tenant.focusapps.app/uploads/616d0b1a-3979-4b8c-94d1-b4f1fedd3ead/1783232960041/17rsshdhmati/featured-on-dark.svg",
-    alt: "Featured on TinyHunt",
-    width: 180,
-    height: 44,
-    rel: "noopener noreferrer",
   },
   {
     href: "https://dailypings.com/p/allwebsites-design",
@@ -173,22 +165,6 @@ export const FEATURED: {
     rel: "noopener dofollow",
   },
   {
-    href: "https://www.verifiedtools.info/tools/allwebsitesdesign",
-    src: "https://www.verifiedtools.info/badge.svg",
-    alt: "AllWebsites.design on Verified Tools — AI & SaaS tools directory",
-    width: 200,
-    height: 54,
-    rel: "noopener noreferrer",
-  },
-  {
-    href: "https://sellwithboost.com",
-    src: "https://sellwithboost.com/badge/listing.svg",
-    alt: "Listed on Sell With boost",
-    width: 160,
-    height: 40,
-    rel: "noopener noreferrer",
-  },
-  {
     href: "https://saascubes.com",
     src: "https://saascubes.com/images/badges/badge-dark.png",
     alt: "Listed on SaaS Cubes",
@@ -231,29 +207,12 @@ export const FEATURED: {
     dataAttributes: { "data-publishyoursaas-badge": "allwebsites-design" },
   },
   {
-    href: "https://www.launchvault.dev",
-    src: "https://www.launchvault.dev/images/badges/launch-valut-badge.svg",
-    alt: "Featured on LaunchVault",
-    width: 195,
-    height: 54,
-    rel: "noopener",
-    title: "Featured on LaunchVault",
-  },
-  {
     href: "https://saasbison.com",
     src: "https://saasbison.com/badge.png",
     alt: "Featured on SaaSBison",
     width: 200,
     height: 54,
     rel: "noopener dofollow",
-  },
-  {
-    href: "https://saasfame.com/",
-    src: "https://saasfame.com/badge-dark.svg",
-    alt: "Featured on saasfame.com",
-    width: 200,
-    height: 54,
-    rel: "noopener noreferrer",
   },
   {
     href: "https://showmebest.ai",
@@ -302,22 +261,6 @@ export const FEATURED: {
     width: 260,
     height: 94,
     rel: "noopener dofollow",
-  },
-  {
-    href: "https://productwing.com/product/allwebsites-design",
-    src: "https://productwing.com/assets/images/badge-dark.png",
-    alt: "Product Wing",
-    width: 200,
-    height: 54,
-    rel: "noopener",
-  },
-  {
-    href: "https://startupbenchmarks.com/product/allwebsites-design",
-    src: "https://startupbenchmarks.com/assets/images/badge-dark.png",
-    alt: "Startup Benchmarks",
-    width: 200,
-    height: 54,
-    rel: "noopener",
   },
   {
     href: "https://newtools.site/item/allwebsitesdesign",
@@ -380,14 +323,6 @@ export const FEATURED: {
     rel: "noopener noreferrer",
   },
   {
-    href: "https://shinylaunch.com/product/allwebsites-design",
-    src: "https://shinylaunch.com/assets/images/badge.png",
-    alt: "Listed on ShinyLaunch",
-    width: 200,
-    height: 54,
-    rel: "noopener",
-  },
-  {
     href: "https://saasgrow.app?ref=allwebsites.design",
     src: "https://saasgrow.app/api/badge?type=featured&style=light",
     alt: "AllWebsites.Design on SaaSGrow",
@@ -439,14 +374,6 @@ export const FEATURED: {
     href: "https://www.launchit.site/launches/website-design-archive",
     src: "https://www.launchit.site/badges/launchit-light.svg",
     alt: "Website Design Archive - Featured on Launchit",
-    width: 200,
-    height: 54,
-    rel: "noopener",
-  },
-  {
-    href: "https://saastool.site/item/allwebsitesdesign?utm_source=allwebsites.design",
-    src: "https://saastool.site/badges/saastool-light.svg",
-    alt: "Featured on SaaSTool.site",
     width: 200,
     height: 54,
     rel: "noopener",
@@ -541,5 +468,29 @@ export const FEATURED: {
     width: 720,
     height: 240,
     rel: "noopener",
+  },
+  {
+    href: "https://www.aidirectori.es",
+    src: "https://cdn.aidirectori.es/ai-tools/badges/light-mode.png",
+    alt: "AI Directories Badge",
+    width: 200,
+    height: 54,
+    rel: "noopener noreferrer",
+  },
+  {
+    href: "https://www.submithunt.com",
+    src: "https://www.submithunt.com/badge-light.svg",
+    alt: "Featured on Submit Hunt",
+    width: 240,
+    height: 66,
+    rel: "noopener",
+  },
+  {
+    href: "https://domainrank.app",
+    src: "https://domainrank.app/api/badge/allwebsites.design?style=small&theme=light",
+    alt: "allwebsites.design Domain Rating",
+    width: 249,
+    height: 40,
+    rel: "noopener noreferrer",
   },
 ];
