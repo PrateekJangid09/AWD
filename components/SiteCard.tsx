@@ -30,7 +30,6 @@ export default function SiteCard({
   return (
     <m.div
       className="acard-wrap"
-      layout={!reduce}
       initial={reduce ? false : { opacity: 0, y: 18 }}
       animate={{ opacity: 1, y: 0 }}
       exit={{ opacity: 0, scale: 0.97 }}

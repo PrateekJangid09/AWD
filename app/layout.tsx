@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { Plus_Jakarta_Sans } from "next/font/google";
 import "./globals.css";
 import "./revamp.css";
 import Header from "@/components/revamp/Header";
@@ -17,6 +18,13 @@ import {
   SITE_URL,
   globalGraph,
 } from "@/lib/seo";
+
+const plusJakarta = Plus_Jakarta_Sans({
+  subsets: ["latin"],
+  weight: ["400", "500", "600", "700", "800"],
+  display: "swap",
+  variable: "--font-plus-jakarta",
+});
 
 export const metadata: Metadata = {
   metadataBase: new URL(SITE_URL),
@@ -57,14 +65,8 @@ export default function RootLayout({
 }) {
   const navCategories = liveCategories().filter((category) => category.count > 0);
   return (
-    <html lang="en" suppressHydrationWarning>
+    <html lang="en" className={plusJakarta.variable} suppressHydrationWarning>
       <head>
-        <link rel="preconnect" href="https://fonts.googleapis.com" />
-        <link rel="preconnect" href="https://fonts.gstatic.com" crossOrigin="anonymous" />
-        <link
-          href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap"
-          rel="stylesheet"
-        />
         <script dangerouslySetInnerHTML={{ __html: THEME_SCRIPT }} />
         <meta name="theme-color" content="#FFF7F4" media="(prefers-color-scheme: light)" />
         <meta name="theme-color" content="#0F0C0B" media="(prefers-color-scheme: dark)" />
@@ -72,7 +74,7 @@ export default function RootLayout({
           <style>{`[data-reveal]{opacity:1!important;transform:none!important}`}</style>
         </noscript>
       </head>
-      <body className="relative min-h-screen bg-paper text-ink antialiased">
+      <body className={`${plusJakarta.className} relative min-h-screen bg-paper text-ink antialiased`}>
         <JsonLd data={globalGraph()} />
         <ConsentScripts />
         <a

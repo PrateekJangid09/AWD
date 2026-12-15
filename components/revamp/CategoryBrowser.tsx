@@ -2,7 +2,7 @@
 
 import { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
-import { AnimatePresence, useReducedMotion } from "motion/react";
+import { AnimatePresence } from "motion/react";
 import * as m from "motion/react-m";
 import { ChevronDown, Search, X } from "lucide-react";
 import SiteCard from "@/components/SiteCard";
@@ -26,7 +26,6 @@ function matches(s: CardSite, q: string) {
 
 function SiteGrid({ list, query, step = 24 }: { list: CardSite[]; query?: string; step?: number }) {
   const [limit, setLimit] = useState(step);
-  const reduce = useReducedMotion();
   useEffect(() => setLimit(step), [list, step]);
   const shown = list.slice(0, limit);
 
@@ -38,8 +37,8 @@ function SiteGrid({ list, query, step = 24 }: { list: CardSite[]; query?: string
           Try another filter, or clear the search.
         </div>
       ) : (
-        <m.div className="grid" layout={!reduce}>
-          <AnimatePresence mode="popLayout" initial={false}>
+        <m.div className="grid">
+          <AnimatePresence mode="sync" initial={false}>
             {shown.map((s, i) => (
               <SiteCard key={s.slug} site={s} index={i} priority={i < 4} tag={false} />
             ))}

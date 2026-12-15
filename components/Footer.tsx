@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, type FormEvent } from "react";
+import { useEffect, useRef, useState, type FormEvent } from "react";
 import Link from "next/link";
 import Script from "next/script";
 import { useReducedMotion } from "motion/react";
@@ -8,6 +8,7 @@ import * as m from "motion/react-m";
 import { ArrowUp, Check, Send } from "lucide-react";
 import LogoMark from "./revamp/LogoMark";
 import { FEATURED } from "./revamp/featured-badges";
+import { scrollToTop } from "./revamp/lenis-scroll";
 import { CATEGORIES } from "@/lib/catalog";
 
 const EASE = [0.22, 1, 0.36, 1] as const;
@@ -48,17 +49,26 @@ const COLS: { title: string; links: { href: string; label: string }[] }[] = [
 export default function Footer() {
   const [email, setEmail] = useState("");
   const [done, setDone] = useState(false);
+  const [badgeInView, setBadgeInView] = useState(false);
+  const badgesRef = useRef<HTMLDivElement>(null);
   const reduce = useReducedMotion();
   const word = "allwebsites.design";
   const ok = /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email);
 
+  useEffect(() => {
+    const el = badgesRef.current;
+    if (!el || typeof IntersectionObserver === "undefined") return;
+    const io = new IntersectionObserver(
+      ([entry]) => setBadgeInView(entry.isIntersecting),
+      { rootMargin: "120px" },
+    );
+    io.observe(el);
+    return () => io.disconnect();
+  }, []);
+
   function onNews(e: FormEvent) {
     e.preventDefault();
     if (ok) setDone(true);
-  }
-
-  function toTop() {
-    window.scrollTo({ top: 0, behavior: "smooth" });
   }
 
   return (
@@ -130,12 +140,15 @@ export default function Footer() {
             © {new Date().getFullYear()} allwebsites.design · Screenshots belong to their sites&apos;
             owners.
           </span>
-          <button type="button" className="totop" onClick={toTop}>
+          <button type="button" className="totop" onClick={() => scrollToTop()}>
             Back to top <ArrowUp size={15} />
           </button>
         </div>
 
-        <div className="foot-badges foot-badges--slideshow">
+        <div
+          ref={badgesRef}
+          className={`foot-badges foot-badges--slideshow${!badgeInView || reduce ? " is-paused" : ""}`}
+        >
           <p>Listed on</p>
           <div className="foot-badge-slideshow" aria-label="Featured directory badges">
             <ul className="foot-badge-track">
@@ -152,21 +165,35 @@ export default function Footer() {
                     >
                       {/* External launch badges: served by each directory, not our optimizer. */}
                       {/* eslint-disable-next-line @next/next/no-img-element */}
-                      <img
-                        src={badge.src}
-                        alt={copy === 0 ? badge.alt : ""}
-                        width={badge.width}
-                        height={badge.height}
-                        loading="lazy"
-                        decoding="async"
-                      />
+                      {copy === 0 || badgeInView ? (
+                        <img
+                          src={badge.src}
+                          alt={copy === 0 ? badge.alt : ""}
+                          width={badge.width}
+                          height={badge.height}
+                          loading={copy === 0 ? "lazy" : "eager"}
+                          decoding="async"
+                        />
+                      ) : (
+                        <span
+                          style={{
+                            display: "block",
+                            width: badge.width,
+                            height: 28,
+                            maxWidth: 220,
+                          }}
+                          aria-hidden
+                        />
+                      )}
                     </a>
                   </li>
                 )),
               )}
             </ul>
           </div>
-          <Script src="https://nexoralaunch.com/badge/allwebsitesdesign.js" strategy="lazyOnload" />
+          {badgeInView && (
+            <Script src="https://nexoralaunch.com/badge/allwebsitesdesign.js" strategy="lazyOnload" />
+          )}
         </div>
       </div>
     </footer>

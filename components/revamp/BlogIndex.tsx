@@ -32,7 +32,6 @@ function PostCard({
 
   return (
     <m.div
-      layout={!reduce}
       initial={reduce ? false : { opacity: 0, y: 24 }}
       animate={{ opacity: 1, y: 0 }}
       exit={{ opacity: 0, scale: 0.97 }}
@@ -91,8 +90,8 @@ export default function BlogIndex({ posts }: { posts: JournalPost[] }) {
           </button>
         ))}
       </div>
-      <m.div className="pgrid" layout>
-        <AnimatePresence mode="popLayout">
+      <m.div className="pgrid">
+        <AnimatePresence mode="sync">
           {list.map((p, i) => (
             <PostCard key={p.slug} post={p} i={i} />
           ))}

@@ -57,8 +57,8 @@ export default function SkyBand({
           </m.div>
         )}
         <m.h1
-          initial={reduce ? false : { opacity: 0, y: 24, filter: "blur(6px)" }}
-          animate={{ opacity: 1, y: 0, filter: "blur(0px)" }}
+          initial={reduce ? false : { opacity: 0, y: 24 }}
+          animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.8, delay: 0.08, ease: EASE }}
         >
           {title}

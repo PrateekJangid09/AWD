@@ -5,6 +5,7 @@ import { useReducedMotion, useScroll, useSpring } from "motion/react";
 import * as m from "motion/react-m";
 import { Check, Link2 } from "lucide-react";
 import type { JournalHeading } from "@/lib/journal-meta";
+import { smoothScrollTo } from "./lenis-scroll";
 
 export function ReadingProgress() {
   const reduce = useReducedMotion();
@@ -78,7 +79,7 @@ export function PostToc({
               className={active === h.id ? "on" : ""}
               onClick={(e) => {
                 e.preventDefault();
-                document.getElementById(h.id)?.scrollIntoView({ behavior: "smooth", block: "start" });
+                smoothScrollTo(`#${h.id}`, { offset: -16 });
                 setActive(h.id);
               }}
             >

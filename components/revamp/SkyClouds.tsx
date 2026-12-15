@@ -1,8 +1,7 @@
 "use client";
 
-import { useEffect, type RefObject } from "react";
+import { useEffect, useState, type RefObject } from "react";
 import {
-  useMotionValue,
   useReducedMotion,
   useScroll,
   useSpring,
@@ -52,6 +51,26 @@ function Cloud({
   );
 }
 
+/** Pause CSS loops while the sky is offscreen. */
+function useInViewPause(target: RefObject<HTMLElement | null>, enabled: boolean) {
+  const [paused, setPaused] = useState(false);
+  useEffect(() => {
+    if (!enabled) {
+      setPaused(true);
+      return;
+    }
+    const el = target.current;
+    if (!el || typeof IntersectionObserver === "undefined") return;
+    const io = new IntersectionObserver(
+      ([entry]) => setPaused(!entry.isIntersecting),
+      { rootMargin: "80px" },
+    );
+    io.observe(el);
+    return () => io.disconnect();
+  }, [target, enabled]);
+  return paused;
+}
+
 /** Animated cloud layer for any orange-sky section. */
 export default function SkyClouds({
   target,
@@ -61,36 +80,26 @@ export default function SkyClouds({
   compact?: boolean;
 }) {
   const reduce = useReducedMotion();
+  const paused = useInViewPause(target, !reduce);
+  // Soft scroll drift only — pointer parallax removed (main-thread contention with Lenis).
   const { scrollYProgress } = useScroll({ target, offset: ["start start", "end start"] });
-  const p = useSpring(scrollYProgress, { stiffness: 140, damping: 30, mass: 0.4 });
-  const mx = useMotionValue(0);
-  const my = useMotionValue(0);
-  const sx = useSpring(mx, { stiffness: 40, damping: 18 });
-  const sy = useSpring(my, { stiffness: 40, damping: 18 });
+  const p = useSpring(scrollYProgress, { stiffness: 90, damping: 28, mass: 0.5 });
 
-  useEffect(() => {
-    if (reduce) return;
-    const move = (e: PointerEvent) => {
-      if (e.pointerType !== "mouse") return;
-      mx.set(e.clientX / window.innerWidth - 0.5);
-      my.set(e.clientY / window.innerHeight - 0.5);
-    };
-    window.addEventListener("pointermove", move);
-    return () => window.removeEventListener("pointermove", move);
-  }, [reduce, mx, my]);
-
-  const k = compact ? 0.6 : 1;
-  const lX = useTransform([p, sx] as never, ([a, b]: number[]) => a * -140 * k + b * -28);
-  const lY = useTransform([p, sy] as never, ([a, b]: number[]) => a * -90 * k + b * -14);
-  const rX = useTransform([p, sx] as never, ([a, b]: number[]) => a * 160 * k + b * -18);
-  const rY = useTransform([p, sy] as never, ([a, b]: number[]) => a * -150 * k + b * -10);
-  const sX = useTransform([p, sx] as never, ([a, b]: number[]) => a * 90 * k + b * -40);
-  const sY = useTransform([p, sy] as never, ([a, b]: number[]) => a * -60 * k + b * -20);
-  const wX = useTransform([p, sx] as never, ([a, b]: number[]) => a * 60 * k + b * -50);
-  const wY = useTransform([p, sy] as never, ([a, b]: number[]) => a * -20 * k + b * -6);
+  const k = compact ? 0.35 : 0.55;
+  const lX = useTransform(p, (a) => a * -80 * k);
+  const lY = useTransform(p, (a) => a * -50 * k);
+  const rX = useTransform(p, (a) => a * 90 * k);
+  const rY = useTransform(p, (a) => a * -85 * k);
+  const sX = useTransform(p, (a) => a * 50 * k);
+  const sY = useTransform(p, (a) => a * -35 * k);
+  const wX = useTransform(p, (a) => a * 35 * k);
+  const wY = useTransform(p, (a) => a * -12 * k);
 
   return (
-    <div className={`sky-clouds ${compact ? "compact" : ""}`} aria-hidden>
+    <div
+      className={`sky-clouds ${compact ? "compact" : ""}${paused ? " is-paused" : ""}`}
+      aria-hidden
+    >
       {!reduce && (
         <>
           <div className="cloud c-cross a">

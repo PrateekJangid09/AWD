@@ -43,6 +43,7 @@ import SiteCard from "@/components/SiteCard";
 import GoArrow from "@/components/revamp/GoArrow";
 import SkyClouds from "@/components/revamp/SkyClouds";
 import SubmitBand from "@/components/revamp/SubmitBand";
+import { smoothScrollTo } from "@/components/revamp/lenis-scroll";
 import type { CardSite } from "@/lib/catalog";
 import { FEATURED_SPOTS } from "@/lib/featured";
 
@@ -78,9 +79,7 @@ function shortCat(c: string) {
 }
 
 function scrollToArchive() {
-  const el = document.getElementById("archive");
-  if (!el) return;
-  el.scrollIntoView({ behavior: "smooth", block: "start" });
+  smoothScrollTo("#archive", { offset: -12 });
 }
 
 function matchCategory(categories: HomeCategory[], q: string) {
@@ -183,8 +182,8 @@ function Hero({
             <span key={`${w}-${i}`}>
               <m.span
                 className="w"
-                initial={reduce ? false : { opacity: 0, y: 28, filter: "blur(6px)" }}
-                animate={{ opacity: 1, y: 0, filter: "blur(0px)" }}
+                initial={reduce ? false : { opacity: 0, y: 28 }}
+                animate={{ opacity: 1, y: 0 }}
                 transition={{ duration: 0.8, delay: 0.08 + i * 0.05, ease: EASE }}
               >
                 {w}
@@ -265,13 +264,16 @@ function Tools({ tools }: { tools: HomeToolSlide[] }) {
       const max = el.scrollWidth - el.clientWidth;
       const i =
         el.scrollLeft >= max - 4
-          ? Math.max(active, Math.round(el.scrollLeft / step()))
+          ? Math.max(0, Math.round(el.scrollLeft / step()))
           : Math.round(el.scrollLeft / step());
-      setActive(Math.min(i, tools.length - 1));
+      setActive((prev) => {
+        const next = Math.min(i, tools.length - 1);
+        return next === prev ? prev : next;
+      });
     };
     el.addEventListener("scroll", onScroll, { passive: true });
     return () => el.removeEventListener("scroll", onScroll);
-  });
+  }, [tools.length]);
 
   useEffect(() => {
     if (reduce || paused || tools.length === 0) return;
@@ -325,6 +327,7 @@ function Tools({ tools }: { tools: HomeToolSlide[] }) {
       <div
         className="track"
         ref={track}
+        data-lenis-prevent
         tabIndex={0}
         aria-label="Tools"
         onKeyDown={(e) => {
@@ -507,7 +510,6 @@ function SiteGrid({
   step?: number;
 }) {
   const [limit, setLimit] = useState(step);
-  const reduce = useReducedMotion();
   useEffect(() => setLimit(step), [list, step]);
   const shown = list.slice(0, limit);
 
@@ -519,8 +521,8 @@ function SiteGrid({
           Try a category name like SaaS or Fintech, or clear the filter.
         </div>
       ) : (
-        <m.div className="grid" layout={!reduce}>
-          <AnimatePresence mode="popLayout" initial={false}>
+        <m.div className="grid">
+          <AnimatePresence mode="sync" initial={false}>
             {shown.map((s, i) => (
               <SiteCard key={s.slug} site={s} index={i} />
             ))}
@@ -657,14 +659,36 @@ function FeaturedAndArchive({
   setBucket: (b: string) => void;
 }) {
   const splitRef = useRef<HTMLDivElement>(null);
+  const featuredRef = useRef<HTMLElement>(null);
   const docked = useDocked(splitRef);
   const reduce = useReducedMotion();
+  const [glowPaused, setGlowPaused] = useState(false);
   const open = FEATURED_SPOTS - featured.length;
   const monthShort = month.split(" ")[0];
 
+  useEffect(() => {
+    if (reduce) {
+      setGlowPaused(true);
+      return;
+    }
+    const el = featuredRef.current;
+    if (!el || typeof IntersectionObserver === "undefined") return;
+    const io = new IntersectionObserver(
+      ([entry]) => setGlowPaused(!entry.isIntersecting),
+      { rootMargin: "80px" },
+    );
+    io.observe(el);
+    return () => io.disconnect();
+  }, [reduce]);
+
   return (
     <>
-      <section id="featured" className="fx-sec" aria-labelledby="featured-h">
+      <section
+        id="featured"
+        ref={featuredRef}
+        className={`fx-sec${glowPaused ? " is-paused" : ""}`}
+        aria-labelledby="featured-h"
+      >
         <div className="fx-glow" aria-hidden>
           <i />
           <i />
@@ -749,7 +773,7 @@ function FeaturedAndArchive({
               </Link>
             </div>
             <div className="rail-list">
-              <AnimatePresence mode="popLayout" initial={false}>
+              <AnimatePresence mode="sync" initial={false}>
                 {docked ? (
                   featured.map((s, i) => <RailItem key={s.slug} s={s} i={i} />)
                 ) : (

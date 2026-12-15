@@ -579,6 +579,13 @@ html.lenis body {
   animation-duration: 95s;
   animation-delay: -40s;
 }
+.sky-clouds.is-paused .loop-a,
+.sky-clouds.is-paused .loop-b,
+.sky-clouds.is-paused .loop-c,
+.sky-clouds.is-paused .loop-bob,
+.sky-clouds.is-paused .loop-cross {
+  animation-play-state: paused;
+}
 
 .sky-clouds.compact .c-left {
   top: auto;
@@ -1208,6 +1215,9 @@ html.lenis body {
   background: radial-gradient(closest-side, rgba(24, 90, 219, 0.34), transparent);
   animation-duration: 28s;
   animation-direction: reverse;
+}
+.fx-sec.is-paused .fx-glow i {
+  animation-play-state: paused;
 }
 @keyframes fx-float {
   0%,
@@ -2105,8 +2115,12 @@ html.lenis body {
   padding: 0 18px;
   width: max-content;
   animation: foot-badge-scroll 80s linear infinite;
+  filter: grayscale(1) contrast(1.05) brightness(1.05);
 }
-.foot-badge-slideshow:hover .foot-badge-track {
+.foot-badges--slideshow.is-paused .foot-badge-track {
+  animation-play-state: paused;
+}
+.foot-badge-track:focus-within {
   animation-play-state: paused;
 }
 .foot-badge-track a {
@@ -2128,7 +2142,6 @@ html.lenis body {
   width: auto;
   max-width: 220px;
   display: block;
-  filter: grayscale(1) contrast(1.05) brightness(1.05);
 }
 @keyframes foot-badge-scroll {
   from {
