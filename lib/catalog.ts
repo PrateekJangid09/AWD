@@ -28,7 +28,8 @@ export type CardSite = {
   categoryName: string;
   style: string;
   summary: string;
-  palette: PaletteRole[];
+  /** Optional — omitted on list pages to keep the RSC payload small. */
+  palette?: PaletteRole[];
   thumb?: string;
 };
 

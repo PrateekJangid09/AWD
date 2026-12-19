@@ -5,6 +5,7 @@
 // No code changes needed — every record here is auto-discovered at build time.
 //
 // (Server-only module — uses fs. Only import it from Server Components.)
+import { cache } from "react";
 import fs from "node:fs";
 import path from "node:path";
 
@@ -294,9 +295,9 @@ export function canonicalToCard(s: CanonicalSite): CardSite {
   };
 }
 
-export function canonicalCards(): CardSite[] {
+export const canonicalCards = cache((): CardSite[] => {
   return CANONICAL.map(canonicalToCard);
-}
+});
 
 export function categorySlug(name: string | null | undefined) {
   return (
@@ -314,7 +315,7 @@ export function canonicalCardsInCategory(slug: string) {
   );
 }
 
-export function canonicalCategoryStats() {
+export const canonicalCategoryStats = cache(() => {
   const map = new Map<string, { name: string; count: number }>();
   for (const s of CANONICAL) {
     const name = s.classification.category ?? "Other";
@@ -326,7 +327,7 @@ export function canonicalCategoryStats() {
   return [...map.entries()]
     .map(([slug, v]) => ({ slug, ...v }))
     .sort((a, b) => b.count - a.count);
-}
+});
 
 export function resolveCategory(slug: string): Category | undefined {
   const live = canonicalCategoryStats().find((c) => c.slug === slug);
@@ -360,7 +361,7 @@ export function resolveCategory(slug: string): Category | undefined {
   return undefined;
 }
 
-export function liveCategories(): Category[] {
+export const liveCategories = cache((): Category[] => {
   const live = canonicalCategoryStats();
   const seen = new Set<string>();
   const out: Category[] = [];
@@ -375,7 +376,7 @@ export function liveCategories(): Category[] {
     if (!seen.has(c.slug)) out.push({ ...c, count: 0, share: "0%" });
   }
   return out;
-}
+});
 
 /* ── Page-type thumbnails ────────────────────────────────────────
    16:10 crops written by scripts/generate-thumbnails.mjs. */

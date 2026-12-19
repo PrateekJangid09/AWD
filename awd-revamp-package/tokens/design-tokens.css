@@ -1,0 +1,123 @@
+/*
+ * allwebsites.design — design tokens (light + dark)
+ *
+ * Drop this into app/globals.css (Tailwind v4). The @theme block exposes the
+ * tokens as Tailwind utilities, e.g. bg-bg, text-text, bg-card, border-line,
+ * text-muted, bg-primary, text-primary-on, bg-accent, rounded-card.
+ *
+ * Theme switching: <html data-theme="light|dark">. With no data-theme set,
+ * the site follows the OS setting via prefers-color-scheme.
+ */
+
+@import "tailwindcss";
+
+@theme {
+  --font-sans: "Plus Jakarta Sans", ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+
+  /* brand (same in both themes) */
+  --color-primary: #EC5800;
+  --color-secondary: #FF8D61;
+  --color-accent: #185ADB;
+  --color-ink: #030101;
+  --color-primary-on: #111318;
+  --color-secondary-on: #111318;
+  --color-accent-on: #FFFFFF;
+  --color-ink-on: #FFFFFF;
+
+  /* semantic (switch with theme; values live on :root below) */
+  --color-bg: var(--bg);
+  --color-text: var(--text);
+  --color-card: var(--card);
+  --color-card-2: var(--card-2);
+  --color-muted: var(--muted);
+  --color-line: var(--line);
+  --color-line-strong: var(--line-strong);
+  --color-tint: var(--tint);
+  --color-tint-text: var(--tint-text);
+  --color-link: var(--link);
+  --color-ph: var(--ph);
+  --color-err: var(--err);
+
+  --radius-chip: 999px;
+  --radius-input: 12px;
+  --radius-thumb: 16px;
+  --radius-card: 20px;
+  --radius-panel: 24px;
+  --radius-section: 40px;
+
+  --ease-out-expo: cubic-bezier(0.16, 1, 0.3, 1);
+  --ease-out-soft: cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+:root {
+  --header-h: 72px;
+  --wrap: 1320px;      /* max content width incl. 24px side padding */
+
+  color-scheme: light;
+  --bg: #FFF7F4;           /* page background = brand surface */
+  --text: #111318;         /* brand surface-on */
+  --card: #FFFFFF;
+  --card-2: #FBF6F3;
+  --ph: #F1EBE8;           /* image placeholder */
+  --muted: #5D5F66;
+  --line: rgba(17, 19, 24, 0.10);
+  --line-strong: rgba(17, 19, 24, 0.18);
+  --hover: rgba(17, 19, 24, 0.06);
+  --tint: #FFE9DF;         /* orange-tinted fill */
+  --tint-text: #A83A00;    /* text on --tint */
+  --link: #185ADB;
+  --tip-bg: #EAF1FE;
+  --err: #B02E00;
+  --placeholder: #6F7178;
+  --hdr-solid: rgba(255, 247, 244, 0.86);
+  --fx-bg: #120D0B;        /* featured section (dark in both themes) */
+  --fx-card: #1C1512;
+
+  /* sky + blue section backgrounds */
+  --sky: radial-gradient(120% 70% at 50% 115%, rgba(255,141,97,.55), transparent 60%),
+         linear-gradient(180deg, #F23C00 0%, #F04800 30%, #EC5800 62%, #FF6A12 100%);
+  --tools-bg: radial-gradient(60% 90% at 18% 0%, rgba(120,170,255,.45), transparent 60%),
+              radial-gradient(50% 80% at 90% 100%, rgba(6,40,140,.55), transparent 60%),
+              #185ADB;
+  --footer-bg: #030101;
+}
+
+/* Dark values appear twice (explicit toggle + OS preference). Keep both blocks identical. */
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --bg: #0F0C0B; --text: #F4EEEA; --card: #1A1513; --card-2: #211B18; --ph: #2A2320;
+  --muted: #A79D98; --line: rgba(255,255,255,.09); --line-strong: rgba(255,255,255,.18);
+  --hover: rgba(255,255,255,.07); --tint: rgba(236,88,0,.14); --tint-text: #FFB48A;
+  --link: #8FB1FF; --tip-bg: rgba(24,90,219,.16); --err: #FF8A65; --placeholder: #8C827D;
+  --hdr-solid: rgba(15,12,11,.82); --fx-bg: #17110E; --fx-card: #211915;
+  --sky: radial-gradient(120% 70% at 50% 115%, rgba(255,141,97,.32), transparent 60%),
+         linear-gradient(180deg, #3E0F00 0%, #7E2600 34%, #C24100 72%, #E35400 100%);
+  --tools-bg: radial-gradient(60% 90% at 18% 0%, rgba(90,140,255,.32), transparent 60%),
+              radial-gradient(50% 80% at 90% 100%, rgba(2,20,80,.6), transparent 60%),
+              #0F3C9C;
+  --footer-bg: #070504;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    color-scheme: dark;
+    --bg: #0F0C0B; --text: #F4EEEA; --card: #1A1513; --card-2: #211B18; --ph: #2A2320;
+    --muted: #A79D98; --line: rgba(255,255,255,.09); --line-strong: rgba(255,255,255,.18);
+    --hover: rgba(255,255,255,.07); --tint: rgba(236,88,0,.14); --tint-text: #FFB48A;
+    --link: #8FB1FF; --tip-bg: rgba(24,90,219,.16); --err: #FF8A65; --placeholder: #8C827D;
+    --hdr-solid: rgba(15,12,11,.82); --fx-bg: #17110E; --fx-card: #211915;
+    --sky: radial-gradient(120% 70% at 50% 115%, rgba(255,141,97,.32), transparent 60%),
+           linear-gradient(180deg, #3E0F00 0%, #7E2600 34%, #C24100 72%, #E35400 100%);
+    --tools-bg: radial-gradient(60% 90% at 18% 0%, rgba(90,140,255,.32), transparent 60%),
+                radial-gradient(50% 80% at 90% 100%, rgba(2,20,80,.6), transparent 60%),
+                #0F3C9C;
+    --footer-bg: #070504;
+  }
+}
+
+/* dim clouds at dusk */
+:root[data-theme="dark"] .cloud img { filter: brightness(.84) saturate(.85); }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .cloud img { filter: brightness(.84) saturate(.85); } }
+
+body { background: var(--bg); color: var(--text); font-family: var(--font-sans); }
+::view-transition-old(root), ::view-transition-new(root) { animation-duration: .4s; }

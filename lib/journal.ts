@@ -5,33 +5,26 @@
 //
 // Every figure quoted in a post is computed in lib/insights.ts from the live
 // record set, so a post cannot claim a number the archive does not hold.
+//
+// View helpers and types for client components live in journal-meta.ts so
+// importing them never pulls node:fs into the browser bundle.
 import { DATASET } from "./canonical";
 import { archiveStats, colourStats, platformStats, typographyStats } from "./insights";
+import type { JournalPost } from "./journal-meta";
 
-export type Faq = { question: string; answer: string };
-
-export type JournalPost = {
-  slug: string;
-  kicker: string;
-  /** Page title. Leads with the phrase people search; the brand is appended by the layout template. */
-  title: string;
-  h1: string;
-  /** 150 to 160 characters, unique, with the primary phrase and a reason to click. */
-  description: string;
-  /** Self-contained 40 to 60 word answer, rendered as the first paragraph under the H1. */
-  answer: string;
-  /** What the piece is about, mirrored into schema. */
-  about: string[];
-  published: string;
-  modified: string;
-  status: "published" | "draft";
-  readingMinutes: number;
-  /** Headline statistic shown on the card, always with its sample size. */
-  keyStat: { value: string; label: string };
-  faqs: Faq[];
-  /** The related questions a machine fans out to. Each is answered here or linked. */
-  fanout: string[];
-};
+export type {
+  Faq,
+  JournalHeading,
+  JournalPost,
+} from "./journal-meta";
+export {
+  JOURNAL_AUTHOR,
+  formatPostDate,
+  postCover,
+  postExcerpt,
+  postReadMinutes,
+  postTag,
+} from "./journal-meta";
 
 export function postPath(slug: string) {
   return `/blogs/${slug}`;
@@ -110,6 +103,13 @@ function buildPosts(): PostEntry[] {
         "Does the stack affect how big the headlines are?",
         "Is Astro used for marketing sites or blogs?",
       ],
+      headings: [
+        { id: "motion", label: "Which platform produces the most animated websites?" },
+        { id: "type", label: "Do some platforms encourage bigger headlines?" },
+        { id: "palette", label: "Does the stack change how many colours a site uses?" },
+        { id: "astro", label: "What kind of site gets built with Astro?" },
+        { id: "choose", label: "Which platform should you choose?" },
+      ],
     },
     {
       slug: "website-heading-sizes-by-industry",
@@ -154,6 +154,13 @@ function buildPosts(): PostEntry[] {
         "Is Inter the most popular web font?",
         "What is a good type scale for a website?",
       ],
+      headings: [
+        { id: "median", label: "What is the median website headline size?" },
+        { id: "industry", label: "Which industries use the biggest type?" },
+        { id: "why", label: "Why do agencies set larger headlines than SaaS companies?" },
+        { id: "faces", label: "How many typefaces does a typical website use?" },
+        { id: "use", label: "How should you use these numbers?" },
+      ],
     },
     {
       slug: "how-many-accent-colours-websites-use",
@@ -197,6 +204,16 @@ function buildPosts(): PostEntry[] {
         "What is the most common website background colour?",
         "How do I pick an accent colour for a website?",
         "Do minimal websites use fewer colours?",
+      ],
+      headings: [
+        { id: "count", label: "How many accent colours do websites actually use?" },
+        {
+          id: "palette-size",
+          label: "If most sites use one accent, why is the median palette six colours?",
+        },
+        { id: "zero", label: "Can a website work with no accent colour at all?" },
+        { id: "many", label: "When do three or more bright colours make sense?" },
+        { id: "stack", label: "Does the technology a site uses change its palette?" },
       ],
     },
   ];

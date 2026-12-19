@@ -1,0 +1,18 @@
+---
+description: allwebsites.design revamp — design guardrails
+alwaysApply: true
+---
+
+You are implementing the allwebsites.design revamp described in `awd-revamp-package/SPEC.md`. The visual reference is `awd-revamp-package/prototype/allwebsites-prototype.html` and `awd-revamp-package/screenshots/`. Reference React code is in `awd-revamp-package/reference-app/src/`.
+
+Rules:
+- Colors only through the tokens in `awd-revamp-package/tokens/design-tokens.css`. No raw hex in components. Every UI must work in light and dark (`<html data-theme>` + prefers-color-scheme).
+- Font: Plus Jakarta Sans via <link> in app/layout.tsx. Do not use next/font/google.
+- Icons: lucide-react only. No emoji.
+- Primary buttons are blue (`--color-accent`, white text). "Reserve a spot" buttons are orange (`--color-primary`, text #111318).
+- Arrow circles never rotate; the arrow swaps (out top-right, in bottom-left) on hover.
+- Featured section: never unmount or resize grid cards when docking to the rail; no layoutId morphs between grid and rail; no filter:blur animations; no backdrop-filter on repeated elements.
+- Animations use framer-motion (already installed) with ease [0.16,1,0.3,1]. Respect prefers-reduced-motion everywhere (clouds, parallax, Lenis, entrances).
+- Keep the existing data layer (lib/data.ts, lib/categories.ts) and routes (/sites/[slug], /c, /c/[slug]). Add /submit, /contact, /blog, /blog/[slug].
+- Mobile: no horizontal scroll at 360px; touch targets >= 44px (chips 40px).
+- Keep the paid-placement disclosure under the featured grid.

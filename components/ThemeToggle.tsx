@@ -3,74 +3,88 @@
 import { useEffect, useState } from "react";
 import { AnimatePresence } from "motion/react";
 import * as m from "motion/react-m";
-import { Moon, Sun } from "@phosphor-icons/react";
+import { Moon, Sun } from "lucide-react";
 
 type Theme = "light" | "dark";
 const KEY = "awd-theme";
+const EASE = [0.22, 1, 0.36, 1] as const;
 
-function current(): Theme {
-  return document.documentElement.getAttribute("data-theme") === "dark" ? "dark" : "light";
+function systemDark() {
+  return typeof window !== "undefined" && window.matchMedia("(prefers-color-scheme: dark)").matches;
 }
 
-function apply(theme: Theme) {
-  const root = document.documentElement;
-  root.classList.add("theme-fade");
-  root.setAttribute("data-theme", theme);
-  window.setTimeout(() => root.classList.remove("theme-fade"), 220);
+function readTheme(): Theme {
+  const attr = document.documentElement.dataset.theme;
+  if (attr === "light" || attr === "dark") return attr;
+  return systemDark() ? "dark" : "light";
 }
 
 export default function ThemeToggle({ className = "" }: { className?: string }) {
   const [theme, setTheme] = useState<Theme | null>(null);
 
   useEffect(() => {
-    setTheme(current());
-    // Until the reader picks a theme, keep following the OS.
+    setTheme(readTheme());
     const media = window.matchMedia("(prefers-color-scheme: dark)");
     const onChange = () => {
       let saved: string | null = null;
       try {
         saved = localStorage.getItem(KEY);
-      } catch {}
+      } catch {
+        /* storage blocked */
+      }
       if (saved === "light" || saved === "dark") return;
-      const next: Theme = media.matches ? "dark" : "light";
-      apply(next);
-      setTheme(next);
+      setTheme(readTheme());
     };
     media.addEventListener("change", onChange);
     return () => media.removeEventListener("change", onChange);
   }, []);
 
   function toggle() {
-    const next: Theme = current() === "dark" ? "light" : "dark";
-    apply(next);
-    try {
-      localStorage.setItem(KEY, next);
-    } catch {}
-    setTheme(next);
+    const current = theme ?? readTheme();
+    const next: Theme = current === "dark" ? "light" : "dark";
+    const apply = () => {
+      document.documentElement.dataset.theme = next;
+      try {
+        localStorage.setItem(KEY, next);
+      } catch {
+        /* storage blocked */
+      }
+      setTheme(next);
+    };
+    const doc = document as Document & {
+      startViewTransition?: (cb: () => void) => unknown;
+    };
+    if (
+      doc.startViewTransition &&
+      !window.matchMedia("(prefers-reduced-motion: reduce)").matches
+    ) {
+      doc.startViewTransition(apply);
+    } else {
+      apply();
+    }
   }
 
-  const label = theme
-    ? `Theme: ${theme}. Switch to ${theme === "dark" ? "light" : "dark"} theme`
-    : "Switch colour theme";
+  const dark = theme === "dark";
+  const label = dark ? "Switch to light mode" : "Switch to dark mode";
 
   return (
     <button
       type="button"
+      className={`theme-btn ${className}`.trim()}
       onClick={toggle}
       aria-label={label}
-      title={label}
-      className={`relative grid h-11 w-11 place-items-center overflow-hidden rounded-[6px] border border-line text-ink transition-colors hover:border-ink/60 ${className}`}
+      title={dark ? "Light mode" : "Dark mode"}
     >
-      <AnimatePresence mode="popLayout" initial={false}>
+      <AnimatePresence mode="wait" initial={false}>
         <m.span
           key={theme ?? "unset"}
-          initial={{ opacity: 0, rotate: -40, y: 6 }}
-          animate={{ opacity: 1, rotate: 0, y: 0 }}
-          exit={{ opacity: 0, rotate: 40, y: -6 }}
-          transition={{ duration: 0.18 }}
-          className="grid place-items-center"
+          initial={{ rotate: -90, scale: 0.5, opacity: 0 }}
+          animate={{ rotate: 0, scale: 1, opacity: 1 }}
+          exit={{ rotate: 90, scale: 0.5, opacity: 0 }}
+          transition={{ duration: 0.25, ease: EASE }}
+          style={{ display: "grid" }}
         >
-          {theme === "dark" ? <Sun size={19} weight="regular" /> : <Moon size={19} weight="regular" />}
+          {dark ? <Sun size={19} /> : <Moon size={19} />}
         </m.span>
       </AnimatePresence>
     </button>

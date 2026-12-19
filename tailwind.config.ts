@@ -1,8 +1,7 @@
 import type { Config } from "tailwindcss";
 
-// Every neutral is a theme token (see app/globals.css). Light and dark values
-// live in CSS, so a class like `bg-paper` or `text-muted` is correct in both
-// themes without a `dark:` variant.
+// Neutrals stay as RGB channel tokens so `bg-paper/80` and friends keep working.
+// Semantic hex/rgba tokens (`--bg`, `--line`, …) power the revamp chrome CSS.
 const token = (name: string) => `rgb(var(--c-${name}) / <alpha-value>)`;
 
 const config: Config = {
@@ -15,17 +14,59 @@ const config: Config = {
   theme: {
     extend: {
       colors: {
+        // Revamp semantic colors
+        bg: "var(--bg)",
+        text: "var(--text)",
+        card: {
+          DEFAULT: "var(--card)",
+          2: "var(--card-2)",
+        },
+        muted: {
+          DEFAULT: token("muted"),
+          soft: "var(--muted)",
+        },
+        line: {
+          DEFAULT: token("rule"),
+          soft: "var(--line)",
+          strong: "var(--line-strong)",
+        },
+        "line-strong": token("rule-strong"),
+        primary: {
+          DEFAULT: "var(--color-primary)",
+          on: "var(--color-primary-on)",
+        },
+        secondary: {
+          DEFAULT: "var(--color-secondary)",
+          on: "var(--color-secondary-on)",
+        },
+        accent: {
+          DEFAULT: "var(--color-accent)",
+          on: "var(--color-accent-on)",
+        },
+        tint: {
+          DEFAULT: "var(--tint)",
+          text: "var(--tint-text)",
+        },
+        link: "var(--link)",
+        ph: "var(--ph)",
+        err: "var(--err)",
+        "fx-bg": "var(--fx-bg)",
+        "fx-card": "var(--fx-card)",
+        brand: {
+          ink: "var(--color-ink)",
+          "ink-on": "var(--color-ink-on)",
+        },
+
+        // Legacy aliases → new palette (existing pages keep working)
         orange: {
-          DEFAULT: "#FF6112",
-          500: "#FF6112",
-          600: "#E8500A",
-          // Orange that is safe for small text on the current theme.
+          DEFAULT: "#EC5800",
+          500: "#EC5800",
+          600: "#D14E00",
           700: token("orange-ink"),
           ink: token("orange-ink"),
         },
         ink: token("ink"),
         soft: token("soft"),
-        muted: token("muted"),
         paper: token("bg"),
         chalk: token("surface"),
         surface: token("surface"),
@@ -36,22 +77,65 @@ const config: Config = {
         bone: token("bone"),
         sand: token("bone"),
         "sand-2": token("paper-2"),
-        line: token("rule"),
-        "line-strong": token("rule-strong"),
-        // Fixed light/dark pair for the few surfaces that must not flip,
-        // such as text sitting on the orange button.
-        "on-accent": "#11100E",
+        "on-accent": "#111318",
       },
       fontFamily: {
-        heading: ["var(--font-heading)", "Arial", "Helvetica", "sans-serif"],
-        body: ["var(--font-body)", "Arial", "Helvetica", "sans-serif"],
-        // Legacy aliases map onto the two-font system.
-        serif: ["var(--font-heading)", "Arial", "Helvetica", "sans-serif"],
-        mega: ["var(--font-heading)", "Arial", "Helvetica", "sans-serif"],
-        display: ["var(--font-heading)", "Arial", "Helvetica", "sans-serif"],
-        sans: ["var(--font-body)", "Arial", "Helvetica", "sans-serif"],
-        mono: ["var(--font-body)", "Arial", "Helvetica", "sans-serif"],
-        hand: ["var(--font-body)", "Arial", "Helvetica", "sans-serif"],
+        sans: [
+          "var(--font-sans)",
+          "Plus Jakarta Sans",
+          "ui-sans-serif",
+          "system-ui",
+          "sans-serif",
+        ],
+        heading: [
+          "var(--font-sans)",
+          "Plus Jakarta Sans",
+          "ui-sans-serif",
+          "system-ui",
+          "sans-serif",
+        ],
+        body: [
+          "var(--font-sans)",
+          "Plus Jakarta Sans",
+          "ui-sans-serif",
+          "system-ui",
+          "sans-serif",
+        ],
+        serif: [
+          "var(--font-sans)",
+          "Plus Jakarta Sans",
+          "ui-sans-serif",
+          "system-ui",
+          "sans-serif",
+        ],
+        mega: [
+          "var(--font-sans)",
+          "Plus Jakarta Sans",
+          "ui-sans-serif",
+          "system-ui",
+          "sans-serif",
+        ],
+        display: [
+          "var(--font-sans)",
+          "Plus Jakarta Sans",
+          "ui-sans-serif",
+          "system-ui",
+          "sans-serif",
+        ],
+        mono: [
+          "var(--font-sans)",
+          "Plus Jakarta Sans",
+          "ui-sans-serif",
+          "system-ui",
+          "sans-serif",
+        ],
+        hand: [
+          "var(--font-sans)",
+          "Plus Jakarta Sans",
+          "ui-sans-serif",
+          "system-ui",
+          "sans-serif",
+        ],
       },
       spacing: {
         "space-1": "var(--space-1)",
@@ -68,14 +152,18 @@ const config: Config = {
         "section-lg": "var(--space-section-lg)",
       },
       borderRadius: {
-        // One practical radius for the product UI.
-        lg: "6px",
-        xl: "6px",
-        "2xl": "6px",
-        "3xl": "6px",
+        chip: "var(--radius-chip)",
+        input: "var(--radius-input)",
+        thumb: "var(--radius-thumb)",
+        card: "var(--radius-card)",
+        panel: "var(--radius-panel)",
+        section: "var(--radius-section)",
+        lg: "var(--radius-input)",
+        xl: "var(--radius-thumb)",
+        "2xl": "var(--radius-card)",
+        "3xl": "var(--radius-panel)",
       },
       boxShadow: {
-        // Depth comes from overlap and paper contrast, never soft shadows.
         soft: "none",
         "soft-lg": "none",
         brutal: "none",
@@ -84,7 +172,12 @@ const config: Config = {
         "brutal-orange": "none",
       },
       transitionTimingFunction: {
-        paper: "cubic-bezier(0.22, 0.7, 0.2, 1)",
+        paper: "cubic-bezier(0.22, 1, 0.36, 1)",
+        expo: "cubic-bezier(0.16, 1, 0.3, 1)",
+        soft: "cubic-bezier(0.22, 1, 0.36, 1)",
+      },
+      maxWidth: {
+        wrap: "var(--wrap)",
       },
     },
   },
